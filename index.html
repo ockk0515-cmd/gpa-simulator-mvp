@@ -108,7 +108,11 @@
   .clist{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
   .cempty{font-size:11px;color:var(--ink4);padding:1px 0;word-break:keep-all}
   .crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:#fcfcfc}
-  .crow .cname{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .crow .cname{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;border-bottom:1px dotted transparent;padding-bottom:1px}
+  .crow .cname:hover{border-bottom-color:var(--line2)}
+  .crow .cname:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+  .crow .cname-edit{width:100%;min-width:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:6px;padding:2px 5px;background:#fff;line-height:1.4}
+  @media (max-width:480px){ .crow .cname-edit{font-size:16px} }
   .crow .cmeta{font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
   .crow .lock,.crow .sea{font-size:9.5px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:3px 6px;color:var(--ink3);cursor:pointer;white-space:nowrap;line-height:1.45}
   .crow .lock.on{border-color:var(--ink);color:var(--ink);font-weight:700}
@@ -359,7 +363,7 @@
               </div>
               <button type="button" class="act ghost" id="btnAddCourse">이 과목 추가</button>
             </div>
-            <p class="chint">계절학기에 열리는 과목만 <b>계절 O</b>를 켜 주세요. <b>계절 X</b> 과목은 계절 재수강 후보에서 빠져요.</p>
+            <p class="chint">계절학기에 열리는 과목만 <b>계절 O</b>를 켜 주세요. <b>계절 X</b> 과목은 계절 재수강 후보에서 빠져요. <b>과목명을 누르면 그 자리에서 바로 고칠 수 있어요.</b></p>
             <p class="chint reqhint"><b>필수 잠금</b> — 전공필수·교양필수는 <b>성적표에 표시가 없고</b> 학과·캠퍼스마다 달라요. 학점포기가 안 되는 필수 과목은 아래 목록의 <b>포기가능</b> 배지를 눌러 <b>필수</b>로 잠가 주세요. 필수로 잠근 과목은 포기 대상에서 빠지고 재수강으로만 반영돼요.</p>
             <ul class="clist" id="courseList"></ul>
             <p class="chint reqwarn" id="reqWarn" hidden>필수로 잠근 과목이 아직 없어요. 전공필수·교양필수는 성적표에 표시가 없으니, 포기가 안 되는 과목은 <b>포기가능</b>을 눌러 <b>필수</b>로 바꿔 주세요.</p>
@@ -1018,6 +1022,48 @@ function parseTranscript(text){
 function addCourse(c){
   state.courses.push({ id: state.cid++, name: c.name, credits: c.credits, grade: c.grade, required: !!c.required, seasonal: c.seasonal === true });
 }
+function courseIdx(id){
+  for (var i=0;i<state.courses.length;i++) if (state.courses[i].id === id) return i;
+  return -1;
+}
+/* 목록의 과목명을 그 자리에서 고친다 — Enter·바탕 누름 = 저장, Esc = 취소 */
+var renaming = null;
+function startRename(span){
+  if (!span || renaming) return;
+  var li = span.closest(".crow");
+  if (!li) return;
+  var id = Number(li.getAttribute("data-id"));
+  var idx = courseIdx(id);
+  if (idx < 0) return;
+  var input = document.createElement("input");
+  input.type = "text";
+  input.className = "cname-edit";
+  input.value = state.courses[idx].name;
+  input.maxLength = 40;
+  input.setAttribute("enterkeyhint", "done");
+  input.setAttribute("aria-label", "과목명 수정 — Enter로 저장, Esc로 취소");
+  span.replaceWith(input);
+  renaming = { id: id };
+  try { input.focus(); input.select(); } catch(e){}
+  function finish(save){
+    if (!renaming) return;
+    renaming = null;
+    var v = String(input.value || "").replace(/\s+/g, " ").trim();
+    var ix = courseIdx(id);
+    if (save && ix >= 0 && v && v !== state.courses[ix].name && !/[\t\n]/.test(v)){
+      state.courses[ix].name = v;
+      renderCourses();
+      statusMsg("과목명을 ‘" + v + "’로 고쳤어요. 계산에 바로 반영돼요.", false);
+      return;
+    }
+    renderCourses();
+  }
+  input.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ ev.preventDefault(); ev.stopPropagation(); finish(true); }
+    else if (ev.key === "Escape"){ ev.preventDefault(); ev.stopPropagation(); finish(false); }
+  });
+  input.addEventListener("blur", function(){ finish(true); });
+}
 function renderCourses(){
   var host = $("courseList");
   if (!state.courses.length){
@@ -1025,7 +1071,7 @@ function renderCourses(){
   } else {
     host.innerHTML = state.courses.map(function(c){
       return '<li class="crow" data-id="' + c.id + '">' +
-        '<span class="cname">' + esc(c.name) + "</span>" +
+        '<span class="cname" role="button" tabindex="0" data-act="rename" data-id="' + c.id + '" title="눌러서 과목명 고치기">' + esc(c.name) + "</span>" +
         '<span class="cmeta">' + c.grade + " · " + c.credits + "학점</span>" +
         '<button type="button" class="lock' + (c.required ? " on" : "") + '" data-act="lock" data-id="' + c.id + '" ' +
           'title="' + (c.required ? "필수로 잠겨 있어요 — 누르면 ‘포기가능’으로 돌아가요" : "눌러서 ‘필수’로 잠그기 — 필수 과목은 학점포기에서 빠져요") + '" ' +
@@ -1362,11 +1408,10 @@ function cropPx(c, x0, y0, x1, y1, pad){
   ctx.drawImage(c, x0, y0, x1 - x0, y1 - y0, pad, pad, x1 - x0, y1 - y0);
   return t;
 }
-/* 같은 칸 안의 단어들을 줄별로 모아 이어 붙인다.
-   한글은 글자마다 단어로 쪼개져 나오고, 같은 글자를 두 번 겹쳐 내놓기도 해서
-   x 위치가 겹치는 단어는 긴 쪽만 남긴다. */
-function wordsToText(words){
-  if (!words.length) return "";
+/* 같은 칸 안의 단어들을 y 위치로 줄 묶음으로 나눈다.
+   한글은 글자마다 단어로 쪼개져 나오므로 묶어야 한 줄이 된다. */
+function groupWordLines(words){
+  if (!words || !words.length) return [];
   var ws = words.slice().sort(function(a, b){ return a.y0 - b.y0 || a.x0 - b.x0; });
   var heights = ws.map(function(w){ return Math.max(1, w.y1 - w.y0); }).sort(function(a, b){ return a - b; });
   var med = heights[Math.floor(heights.length / 2)] || 12;
@@ -1377,30 +1422,151 @@ function wordsToText(words){
     else { lines.push(cur); cur = [w]; baseY = w.y0; }
   });
   if (cur.length) lines.push(cur);
-  var out = [];
-  lines.forEach(function(ln){
-    var kept = [];
-    ln.sort(function(a, b){ return a.x0 - b.x0; }).forEach(function(w){
-      var last = kept[kept.length - 1];
-      if (last && w.x0 < last.x1 - 2 && (w.t.indexOf(last.t) >= 0 || last.t.indexOf(w.t) >= 0)){
-        /* 같은 글자를 두 번 내놓은 경우만 합친다 (더 긴 쪽만 남김) */
-        if (w.t.length > last.t.length) kept[kept.length - 1] = w;
-        return;
-      }
-      kept.push(w);
-    });
-    var txt = "", prev = null;
-    kept.forEach(function(w){
-      if (!w.t) return;
-      if (!prev){ txt = w.t; prev = w; return; }
-      var gap = w.x0 - prev.x1;
-      if (gap > Math.max(6, med * 0.55)) txt += " ";
-      txt += w.t;
-      prev = w;
-    });
-    if (txt) out.push(txt);
+  return lines;
+}
+/* 한 줄 안의 단어를 이어 붙인다. 같은 글자를 두 번 겹쳐 내놓은 경우만 긴 쪽을 남긴다 */
+function lineWordsText(ln){
+  var heights = ln.map(function(w){ return Math.max(1, w.y1 - w.y0); }).sort(function(a, b){ return a - b; });
+  var med = heights[Math.floor(heights.length / 2)] || 12;
+  var kept = [];
+  ln.slice().sort(function(a, b){ return a.x0 - b.x0; }).forEach(function(w){
+    var last = kept[kept.length - 1];
+    if (last && w.x0 < last.x1 - 2 && (w.t.indexOf(last.t) >= 0 || last.t.indexOf(w.t) >= 0)){
+      if (w.t.length > last.t.length) kept[kept.length - 1] = w;
+      return;
+    }
+    kept.push(w);
   });
-  return out.join(" ").replace(/\s+/g, " ").trim();
+  var txt = "", prev = null;
+  kept.forEach(function(w){
+    if (!w.t) return;
+    if (!prev){ txt = w.t; prev = w; return; }
+    if (w.x0 - prev.x1 > Math.max(6, med * 0.55)) txt += " ";
+    txt += w.t;
+    prev = w;
+  });
+  return txt;
+}
+function wordsToLines(words){
+  return groupWordLines(words).map(lineWordsText).filter(function(t){ return !!t; });
+}
+function wordsToText(words){
+  return wordsToLines(words).join(" ").replace(/\s+/g, " ").trim();
+}
+
+/* ── 과목명 정리 (종정시 교과목명 칸 = 윗줄 한글 + 아랫줄 파란 영문) ──
+   두 줄을 그대로 읽으면 한글이 영문에 밀려 `Swept|XJHeInte`, `vine| Contempo`처럼 깨진다.
+   그래서 (1) 한 칸 안에서 한글 줄만 골라 쓰고 (2) 한글이 없으면 그 윗줄만 다시 읽고
+   (3) 남은 잡음 기호(| 『 × …)를 지운다. FLEX 같은 대문자 약어는 그대로 둔다. */
+var NAME_NOISE = /[|｜『』「」【】\[\]{}<>〈〉«»¬`^~\\\/@#$%&*:;]/g;
+function cleanCourseName(s){
+  var t = String(s || "").replace(/[\u00ad\u200b]/g, "");
+  /* 괄호 안 영문 이름은 버린다: ‘기초통계분석(1) (Basic Statistics …)’ → 앞부분만 */
+  var cut = t.search(/\((?=[A-Za-z])/);
+  if (cut > 1 && /[가-힣]/.test(t.slice(0, cut))) t = t.slice(0, cut);
+  /* 아랫줄 영문을 한글 모델이 숫자·자모로 읽어 붙은 꼬리(… 216100003810)를 자른다 */
+  t = t.replace(/[0-9]{3,}[\s\S]*$/, "");
+  /* ‘디지털마케팅23처리’처럼 한글 뒤에 숫자→한글이 붙으면 옆 칸·아랫줄이 섮인 것 */
+  t = t.replace(/([가-힣])[0-9]+(?=[가-힣])[\s\S]*$/, "$1");
+  t = t.replace(NAME_NOISE, "");
+  t = t.replace(/[()\[\]{}「」『』<>〈〉×✕✖]/g, "");
+  t = t.replace(/[\u3131-\u318E]/g, "");        /* 낱자모(ㅇ·ㄴㄷ)는 OCR 잡음 */
+  t = t.replace(/[!?~+*]/g, "");
+  t = t.replace(/^[\s.,·•:;'"`^*_=\-\/]+/, "").replace(/[\s.,·•:;'"`^*_=\-\/]+$/, "");
+  t = t.replace(/\s+/g, " ").trim();
+  /* 한글 사이 공백은 붙인다: ‘기초 통계 분석’ → ‘기초통계분석’ */
+  for (var r2=0;r2<2;r2++) t = t.replace(/([가-힣])\s+([가-힣])/g, "$1$2");
+  t = t.replace(/([가-힣])\s+([가-힣])/g, "$1$2");
+  /* 괄호 글자가 숫자 하나로 남은 꼬리: ‘경영학원론0’ → ‘경영학원론’ (다른 숫자가 없을 때만) */
+  if (!/[0-9]/.test(t.slice(0, -1)) && /[가-힣]0$/.test(t)) t = t.slice(0, -1);
+  /* 뒤에 붙어 온 이수구분(1전공·교양 …)은 과목명이 아니다 */
+  var parts = t.split(" ");
+  while (parts.length > 1 && GUBUN_RE.test(parts[parts.length - 1])) parts.pop();
+  return parts.join(" ");
+}
+function nameScore(s){
+  if (!s) return -1e9;
+  var h = (s.match(/[가-힣]/g) || []).length;
+  var l = (s.match(/[A-Za-z]/g) || []).length;
+  var nz = (s.match(/[^가-힣A-Za-z0-9\s]/g) || []).length;
+  var dg = (s.match(/[0-9]{3,}/g) || []).length;   /* 이어 붙은 긴 숫자 = 옆 칸이 섞인 흔적 */
+  return h * 3 + Math.min(l, 4) - nz * 5 - dg * 6 - (h ? 0 : 8);
+}
+/* 후보 중 가장 과목명다운 것: 한글이 많고 잡음이 적은 쪽 */
+function bestCourseName(cands){
+  var best = "", bs = -1e9;
+  (cands || []).forEach(function(s){
+    var t = cleanCourseName(s);
+    if (!t || t.length < 2) return;
+    var sc = nameScore(t);
+    if (sc > bs){ bs = sc; best = t; }
+  });
+  return best;
+}
+/* 이 이름은 다시 읽어 볼 만한가 (한글이 없거나, 영문이 더 많거나, 잡음 기호가 많음) */
+function nameNeedsRetry(s){
+  var t = String(s || "");
+  var h = (t.match(/[가-힣]/g) || []).length;
+  var l = (t.match(/[A-Za-z]/g) || []).length;
+  var nz = (t.match(/[^가-힣A-Za-z0-9\s]/g) || []).length;
+  if (!h) return true;
+  if (nz >= 1) return true;
+  return l > h;
+}
+/* 한 칸의 줄들 중 한글이 있는 줄만 이어 붙인다 (아랫줄 영문 이름은 버린다) */
+function koreanNameFromLines(lines){
+  var keep = (lines || []).filter(function(t){ return /[가-힣]/.test(t) && !/^[\s(\[]/.test(t); });
+  return keep.length ? keep.join("") : "";
+}
+/* 칸 안에서 가장 긴 대문자 덩어리 = 영문 약어(FLEX·HUFS …) */
+function acronymFromCell(txt){
+  var re = /[A-Z]{2,}/g, best = "", mm, s = String(txt || "");
+  while ((mm = re.exec(s))){
+    var w = mm[0];
+    /* ‘FLEXHungarian’처럼 다음 단어가 붙어 있으면 마지막 대문자는 다음 단어의 머리 */
+    if (/[a-z]/.test(s.charAt(mm.index + w.length))) w = w.slice(0, -1);
+    if (w.length > best.length) best = w;
+  }
+  return best.length >= 3 ? best : "";
+}
+/* 잘라 낸 칸을 3배로 키우고 대비를 올린다 (파란 영문·작은 한글이 뭉개지지 않게) */
+function boostCrop(c, x0, y0, x1, y1, scale){
+  var w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+  var t = cvMake(w * scale, h * scale), ctx = t.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, t.width, t.height);
+  ctx.drawImage(c, x0, y0, w, h, 0, 0, t.width, t.height);
+  var im = ctx.getImageData(0, 0, t.width, t.height), d = im.data, n2 = t.width * t.height, i2;
+  var g = new Uint8Array(n2);
+  for (i2=0;i2<n2;i2++) g[i2] = (d[i2*4]*299 + d[i2*4+1]*587 + d[i2*4+2]*114) / 1000;
+  var hist = new Uint32Array(256), acc = 0, lo = 0, hi = 255;
+  for (i2=0;i2<n2;i2++) hist[g[i2]]++;
+  for (i2=0;i2<256;i2++){ acc += hist[i2]; if (acc >= n2 * 0.01){ lo = i2; break; } }
+  acc = 0;
+  for (i2=255;i2>=0;i2--){ acc += hist[i2]; if (acc >= n2 * 0.01){ hi = i2; break; } }
+  if (hi <= lo + 8){ lo = 0; hi = 255; }
+  var span = hi - lo;
+  for (i2=0;i2<n2;i2++){
+    var v = (g[i2] - lo) * 255 / span;
+    v = 128 + (v - 128) * 1.35;
+    d[i2*4] = d[i2*4+1] = d[i2*4+2] = v < 0 ? 0 : (v > 255 ? 255 : v); d[i2*4+3] = 255;
+  }
+  ctx.putImageData(im, 0, 0);
+  return t;
+}
+/* 과목명 칸 상자: 열 경계 안에서 실제로 글자가 있는 x 범위만. 줄이 여럿이면 칸 전체를 넣고
+   읽은 뒤에 한글 줄만 골라낸다 (psm 6이 두 줄을 따로 잡아 준다) */
+function nameLineBox(it, idx, bounds, words, W){
+  if (idx < 0 || idx + 1 >= bounds.length) return null;
+  var x0 = Math.max(0, bounds[idx] - 2), x1 = Math.min(W, bounds[idx + 1] + 2);
+  var y0 = Math.max(0, it.band[0] - 2), y1 = Math.min(it.band[1], it.band[1] + 2);
+  if (words && words.length){
+    var wx0 = Math.min.apply(null, words.map(function(w){ return w.x0; }));
+    var wx1 = Math.max.apply(null, words.map(function(w){ return w.x1; }));
+    if (wx1 - wx0 > 8){ x0 = Math.max(x0, wx0 - 8); x1 = Math.min(x1, wx1 + 8); }
+  }
+  if (x1 - x0 < 14 || y1 - y0 < 6) return null;
+  return [x0, y0, x1, y1];
 }
 /* OCR이 자주 틀리는 등급 글자 보정: C0→CO, B0→BO, +→t/s/e 등 */
 function photoGrade(raw){
@@ -1420,7 +1586,7 @@ function looksCode(c){
   return /^[A-Z]{0,3}[0-9]{3,6}[A-Z0-9]?$/.test(c) && /[0-9]{4,}/.test(c);
 }
 /* 표를 행 단위로 읽어 '과목명\t학점\t등급\t이수구분' 줄을 만든다 */
-async function ocrPhotoTable(worker, canvas, grid){
+async function ocrPhotoTable(worker, canvas, grid, getKor){
   var cols = grid.cols, W = grid.W, bounds = [0].concat(cols, [W]);
   var i, k, c, n, j;
 
@@ -1429,18 +1595,20 @@ async function ocrPhotoTable(worker, canvas, grid){
       .map(function(w){ return { t: w.text.trim(), x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 }; });
   }
   function cellsOf(words){
-    var cells = [];
+    var cells = [], per = [];
     for (c=0;c<bounds.length-1;c++){
       var cx0 = bounds[c], cx1 = bounds[c + 1];
-      cells.push(wordsToText(words.filter(function(w){ var cx = (w.x0 + w.x1) / 2; return cx >= cx0 && cx < cx1; })));
+      var mine = words.filter(function(w){ var cx = (w.x0 + w.x1) / 2; return cx >= cx0 && cx < cx1; });
+      per.push(mine);
+      cells.push(wordsToText(mine));
     }
-    return cells;
+    return { cells: cells, words: per };
   }
   function isValidGrade(g){
     return !!g && (Object.prototype.hasOwnProperty.call(GRADE, g) || g === "P" || g === "NP");
   }
   function pickName(cells, skipA, skipB){
-    var name = "", gubun = "", n2, c3;
+    var name = "", gubun = "", nameIdx = -1, n2, c3;
     for (n2=0;n2<cells.length;n2++){
       if (n2 === skipA || n2 === skipB) continue;
       c3 = cells[n2];
@@ -1449,9 +1617,11 @@ async function ocrPhotoTable(worker, canvas, grid){
       if (GUBUN_RE.test(c3.replace(/\s/g, ""))){ if (!gubun) gubun = c3; continue; }
       if (/^계절/.test(c3)) continue;
       if (/^(재|재수강|재수|비고|인정학과|PASS|NP)$/.test(c3)) continue;
-      if (c3.length > name.length && /[가-힣A-Za-z]/.test(c3)) name = c3;
+      if (!/[가-힣A-Za-z]/.test(c3)) continue;
+      /* 가장 긴 칸 = 교과목명 칸 (영문 이름 줄까지 붙어 있어도 열은 맞다) */
+      if (c3.length > name.length){ name = c3; nameIdx = n2; }
     }
-    return { name: name, gubun: gubun };
+    return { name: name, gubun: gubun, idx: nameIdx };
   }
   /* 1단계: 줄마다 한 번씩 읽어 칸 내용을 모은다 */
   var items = [], notes = [];
@@ -1459,7 +1629,8 @@ async function ocrPhotoTable(worker, canvas, grid){
     var band = grid.rows[i];
     var res = await worker.recognize(cropPx(canvas, 0, band[0], W, band[1]));
     var words = bandWords(res);
-    items.push({ band: band, cells: cellsOf(words), text: wordsToText(words) });
+    var cc = cellsOf(words);
+    items.push({ band: band, cells: cc.cells, cellWords: cc.words, text: wordsToText(words) });
     if ((i + 1) % 8 === 0) statusMsg("사진에서 글자 읽는 중… " + Math.round((i + 1) / grid.rows.length * 100) + "%", false);
   }
   /* 등급·학점 칸이 어느 열인지: 줄마다 찾아본 뒤 가장 많이 나온 열을 쓴다 */
@@ -1531,6 +1702,49 @@ async function ocrPhotoTable(worker, canvas, grid){
     await worker.setParameters({ tessedit_pageseg_mode: "6", tessedit_char_whitelist: "" });
   }
 
+  /* 2b단계: 과목명 칸만 따로 다시 읽는다.
+     윗줄 한글이 아랫줄 파란 영문에 밀려 깨진 줄이 대상이다. 1단계에서 얻은 단어 위치로
+     이름 칸의 윗줄만 잘라 3배로 키우고 대비를 올려 kor 모델(psm 7)로 한 번 더 읽는다. */
+  var nameVote = {};
+  items.forEach(function(it){
+    it.picked = pickName(it.cells, gcol, ccol);
+    if (it.picked.idx >= 0) nameVote[it.picked.idx] = (nameVote[it.picked.idx] || 0) + 1;
+  });
+  var ncol = top(nameVote);
+  var korW = null, refinedN = 0, refineTry = 0;
+  for (i=0;i<items.length;i++){
+    var itN = items[i];
+    itN.nameCands = [];
+    var nidx = ncol >= 0 ? ncol : itN.picked.idx;
+    if (nidx < 0) continue;
+    var cw = itN.cellWords[nidx] || [];
+    var fromCell = koreanNameFromLines(wordsToLines(cw));
+    if (fromCell) itN.nameCands.push(fromCell);
+    /* 지금 읽힌 이름으로 충분하면 다시 읽지 않는다 (시간·오독 둘 다 줄인다) */
+    var baseName = bestCourseName(itN.nameCands.concat(itN.picked.idx === ncol ? [itN.picked.name] : []));
+    itN.nameCands = baseName ? [baseName] : [];
+    if (!getKor || refineTry >= 80) continue;
+    try {
+      if (!korW) korW = await getKor();
+      if (!korW){ getKor = null; continue; }
+      var box = nameLineBox(itN, nidx, bounds, cw, W);
+      if (!box) continue;
+      refineTry++;
+      var resN = await korW.recognize(boostCrop(canvas, box[0], box[1], box[2], box[3], 3));
+      var lns = wordsToLines(bandWords(resN));
+      /* 이름 칸은 윗줄이 한글 — 한글이 있는 첫 줄을 쓴다 (아랫줄 영문을 읽은 줄은 버림) */
+      var pickLine = "", pickH = -1;
+      for (var li=0;li<lns.length;li++){
+        if (/[가-힣]/.test(lns[li])){ pickLine = lns[li]; break; }
+        var hh0 = (lns[li].match(/[가-힣]/g) || []).length;
+        if (hh0 > pickH){ pickH = hh0; pickLine = lns[li]; }
+      }
+      var fixedN = cleanCourseName(pickLine);
+      if (fixedN && /[가-힣]/.test(fixedN)){ itN.nameCands.push(fixedN); refinedN++; }
+      if ((i + 1) % 5 === 0) statusMsg("사진에서 글자 읽는 중… 과목명 다듬는 중 " + Math.round((i + 1) / items.length * 100) + "%", false);
+    } catch(e){ /* 한 줄을 못 다듬으면 원래 이름을 쓴다 */ }
+  }
+
   /* 표 아래 합계 띠(예: 조회합계 89.0 학점)는 따로 읽어 아래에 붙인다.
      글자가 드문드문한 띠라 흩어진 글자 모드(11)가 더 잘 읽는다. */
   var bars = grid.bars || [];
@@ -1558,12 +1772,15 @@ async function ocrPhotoTable(worker, canvas, grid){
         if (cm2){ credit = cm2[1]; break; }
       }
     }
-    var picked = pickName(it.cells, gcol, ccol);
-    var name = picked.name || "";
-    /* 영문 과목명이 함께 있으면 한글 이름만 남긴다 */
-    var cut = name.search(/\((?=[A-Za-z])/);
-    if (cut > 1 && /[가-힣]/.test(name.slice(0, cut))) name = name.slice(0, cut);
-    name = name.replace(/\s+/g, " ").replace(/[\(\)\[\]\{\}「」<>]+/g, "").trim();
+    var picked = it.picked || pickName(it.cells, gcol, ccol);
+    var nameCands = (it.nameCands || []).slice();
+    if (picked.idx === ncol) nameCands.push(picked.name);
+    var name = bestCourseName(nameCands);
+    /* 영문 약어(FLEX)가 앞에서 깨져 숫자로 남은 경우 되살린다: ‘6영어회화’ → ‘FLEX영어회화’ */
+    if (name && /^[0-9]/.test(name)){
+      var acr = acronymFromCell(it.cells[ncol] || "");
+      if (acr && name.indexOf(acr) < 0) name = acr + name.replace(/^[0-9]+/, "");
+    }
     if (!credit || name.length < 2 || !/[가-힣A-Za-z]/.test(name)){ if (it.text) notes.push(it.text); return; }
     if (!isValidGrade(it.grade)){ missing++; lines.push([name, credit, "?", picked.gubun].join("\t")); return; }
     lines.push([name, credit, it.grade, picked.gubun].join("\t"));
@@ -1609,11 +1826,22 @@ async function readImageFile(file){
     var text = "", mode = "plain";
     if (typeof T.createWorker === "function"){
       var worker = await T.createWorker("kor+eng", 1, {});
+      /* 과목명 윗줄(한글)만 다시 읽을 때 쓰는 kor 전용 워커 — 필요할 때만 만든다 */
+      var korP = null;
+      function getKor(){
+        if (!korP){
+          korP = T.createWorker("kor", 1, {}).then(function(w){
+            return w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1", user_defined_dpi: "300" })
+              .then(function(){ return w; });
+          }).catch(function(){ return null; });
+        }
+        return korP;
+      }
       try {
         await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1", user_defined_dpi: "300" });
         var grid = photoGrid(cv);
         if (grid.rows.length >= 3 && grid.cols.length >= 2){
-          var tbl = await ocrPhotoTable(worker, cv, grid);
+          var tbl = await ocrPhotoTable(worker, cv, grid, getKor);
           if (tbl.rows >= 3){ text = tbl.text; mode = "table"; }
         }
         if (mode !== "table"){
@@ -1622,6 +1850,7 @@ async function readImageFile(file){
         }
       } finally {
         try { await worker.terminate(); } catch(e){}
+        try { if (korP){ var kw = await korP; if (kw) await kw.terminate(); } } catch(e){}
       }
     } else if (typeof T.recognize === "function"){
       var out2 = await T.recognize(cv, "kor+eng", {});
@@ -2075,7 +2304,15 @@ $("btnAddCourse").addEventListener("click", function(){
   statusMsg("C+ 이하 " + state.courses.length + "과목(" + sum + "학점)을 반영했어요. 계절 O " + sn + "과목.", false);
   $("cName").focus();
 });
+$("courseList").addEventListener("keydown", function(e){
+  var t = e.target;
+  if (t && t.classList && t.classList.contains("cname") && (e.key === "Enter" || e.key === " ")){
+    e.preventDefault(); startRename(t);
+  }
+});
 $("courseList").addEventListener("click", function(e){
+  var nameEl = e.target.closest(".cname");
+  if (nameEl){ startRename(nameEl); return; }
   var btn = e.target.closest("button");
   if (!btn) return;
   var id = Number(btn.getAttribute("data-id"));
@@ -2099,7 +2336,7 @@ $("courseList").addEventListener("click", function(e){
 document.addEventListener("keydown", function(e){
   if (e.key === "Enter" && !$("paneInput").hidden){
     var t = e.target;
-    if (t && t.tagName === "INPUT"){ e.preventDefault(); goResult(); }
+    if (t && t.tagName === "INPUT" && !(t.classList && t.classList.contains("cname-edit"))){ e.preventDefault(); goResult(); }
   }
 });
 })();
