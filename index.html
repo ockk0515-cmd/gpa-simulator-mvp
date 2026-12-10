@@ -2672,7 +2672,7 @@ function impossibleHTML(cur, period, res){
     var nextLbl = periodLabel(next.p, next.sea);
     var nextK = next.p.mid ? next.p.b + "로" : nextLbl + "까지";
     var nextSub = next.p.mid ? "전부 A+ 시 최종 " + fmt2(r.max) : "전부 A+ 시 최종 " + fmt2(r.max) + " · " + r.gradLabelTxt;
-    var nextRo = /(이상|내)$/.test(nextLbl) ? nextLbl + "으로" : nextLbl + "로";
+    var nextRo = /(이상|내|함)$/.test(nextLbl) ? nextLbl + "으로" : nextLbl + "로";
     html += '<div class="imp-next">' +
       '<p class="imp-next-k">' + nextK + " 넓히면</p>" +
       '<p class="imp-next-t">길 <b>' + next.q.total + "</b>개 · 필요 평균 " + (res.keep ? fmt2(Math.max(0, r.a)) : needTxt(r.a)) + "점" +
