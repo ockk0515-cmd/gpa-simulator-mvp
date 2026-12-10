@@ -624,17 +624,17 @@ var DEFAULTS = { track:"custom", target: 3.50, term: 7, gradReq: 134, gpa: 2.84,
 
 var TRACKS = [
   { key:"custom", label:"직접 입력 (기본)", grad:134, target:3.50, cut:null, x:0, h:0,
-    note:"정해진 트랙 없이 내 졸업 학점과 목표 평점을 직접 넣는 기본 모드예요." },
+    note:"졸업 학점과 목표 평점을 직접 넣는 기본 모드예요." },
   { key:"sub", label:"1전공 + 부전공 (134학점)", grad:134, target:3.30, cut:null, x:0, h:0,
-    note:"1전공에 부전공을 함께 이수해 졸업하는 기준이에요." },
+    note:"1전공에 부전공을 더해 졸업하는 기준이에요." },
   { key:"double", label:"1전공 + 이중전공 (134학점)", grad:134, target:3.40, cut:3.30, x:0, h:0,
-    note:"1전공 42 + 이중전공 42학점 예시. 이중전공 지원 기준은 3.30 안팎이에요." },
+    note:"1전공 42 + 이중전공 42학점 예시, 지원 기준은 3.30 안팎이에요." },
   { key:"biz2", label:"상경·경영 이중전공 진입 목표 (134학점)", grad:134, target:3.50, cut:3.50, x:21, h:3,
-    note:"경영·상경 이중전공 변경·진입 지원 컷 3.50을 목표로 잡는 기준이에요. 부전공(21)에서 이중전공(42)으로 바꾸면 +21학점, 변경 신청을 위해 3학점은 남겨 두는 걸 추천해요. 0으로 바꿔 계산할 수도 있어요." },
+    note:"경영·상경 이중전공 지원 컷 3.50 기준이에요. 부전공→이중전공은 +21학점, 변경 신청용으로 3학점은 남겨 둬요." },
   { key:"human", label:"어문·인문 단일전공 (130학점)", grad:130, target:3.30, cut:null, x:0, h:0,
     note:"이중전공 없이 단일전공으로 졸업하는 기준이에요." },
   { key:"deep", label:"단일전공 + 심화 (134학점)", grad:134, target:3.30, cut:null, x:0, h:0,
-    note:"전공심화 과정을 더해 134학점을 채우는 기준이에요." }
+    note:"전공심화를 더해 134학점을 채우는 기준이에요." }
 ];
 
 var GRADE_TABLES = {
@@ -1085,7 +1085,6 @@ function renderTrackNote(){
   var t = trackOf($("inTrack").value) || TRACKS[0];
   var bits = ["졸업 <b>" + t.grad + "학점</b>", "추천 목표 <b>" + fmt2(t.target) + "</b>"];
   if (t.cut) bits.push("지원 기준 <b>" + fmt2(t.cut) + "</b>");
-  if (t.x) bits.push("추천 이중전공 추가 <b>+" + t.x + "학점</b>");
   var html = bits.join(" · ") + " — " + esc(t.note);
   if (t.cut && state.target < t.cut - 1e-9){
     html += ' <span class="warn">지금 목표가 기준보다 낮아요.</span>';
@@ -2034,14 +2033,17 @@ function nameLineBox(it, idx, bounds, words, W){
 }
 /* OCR이 자주 틀리는 등급 글자 보정: C0→CO, B0→BO, +→t/s/e 등 */
 function photoGrade(raw){
-  var s = String(raw || "").toUpperCase().replace(/[^A-Z0-9+]/g, "");
+  var s = String(raw || "").toUpperCase()
+    .replace(/[\u2010-\u2015\u2212_=~]/g, "-")
+    .replace(/[^A-Z0-9+\-]/g, "");
   if (!s) return "";
   if (/^(PASS|P)$/.test(s)) return "P";
   if (/^(NP|NONE|N)$/.test(s)) return "NP";
-  var m = /^([ABCDF])([A-Z0-9+]{1,2})$/.exec(s);
+  var m = /^([ABCDF])([A-Z0-9+\-]{1,2})$/.exec(s);
   if (!m) return Object.prototype.hasOwnProperty.call(GRADE, s) ? s : "";
   var base = m[1], tail = m[2].charAt(0);
   if (tail === "+") return base + "+";
+  if (tail === "-") return base + "-";
   if ("0OQDRU8".indexOf(tail) >= 0) return base + "0";
   return base + "+";   /* + 를 t·s·e·i 로 읽은 경우 */
 }
