@@ -2773,7 +2773,7 @@ function detailHTML(r, res){
   var dropSet = r.dropSet || [], regSet = r.regSet || [], seaSet = r.seaSet || [];
   if (dropSet.length) rows.push(["포기", setNames(dropSet).join(" + ")]);
   else if (r.D) rows.push(["학점포기", "<b>" + r.D + "학점</b>" + (r.hasPlan ? "" : " (C0 가정)")]);
-  if (r.rcur) rows.push(["이번 학기 재수강", "<b>" + r.rcur + "학점</b> → " + retakeLabel() + " (수강 중)"]);
+  if (r.rcur) rows.push(["재수강 중", "<b>" + r.rcur + "학점</b> → " + retakeLabel() + " (이번 학기)"]);
   if (regSet.length) rows.push(["정규 재수강", setNames(regSet).join(" + ") + " → " + retakeLabel()]);
   else if (r.Rr) rows.push(["정규 재수강", "<b>" + r.Rr + "학점</b> → " + retakeLabel()]);
   if (seaSet.length) rows.push(["계절 재수강", setNames(seaSet).join(" + ")]);
