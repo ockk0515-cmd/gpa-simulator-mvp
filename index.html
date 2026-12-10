@@ -19,6 +19,12 @@
     font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
   }
   .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .rcurrow{display:flex;align-items:center;gap:8px}
+  .rcurrow .rc-label{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .rcurrow .rc-label b{font-size:11.5px;font-weight:600;color:var(--ink2);letter-spacing:-.01em}
+  .rcurrow .rc-label span{font-size:10px;color:var(--ink4);line-height:1.45;word-break:keep-all}
+  .rcurrow input[type=number]{flex:0 0 auto;width:76px;text-align:center;font-weight:700;padding:9px 6px}
+  .rcurrow .unit{flex:0 0 auto;font-size:10.5px;color:var(--ink3);font-weight:600}
   .wrap{max-width:560px;margin:0 auto;padding:26px 18px 72px}
   button{font:inherit}
 
@@ -28,7 +34,7 @@
   .lede{font-size:12.5px;color:var(--ink3);margin:0 0 22px;word-break:keep-all;line-height:1.6}
 
   /* ── input card ── */
-  .card{border:1px solid var(--line);border-radius:var(--r);padding:20px 18px 18px;display:flex;flex-direction:column;gap:22px;background:#fff}
+  .card{border:1px solid var(--line);border-radius:var(--r);padding:20px 18px 18px;display:flex;flex-direction:column;gap:21px;background:#fff}
   .field{display:flex;flex-direction:column;gap:9px;min-width:0}
   .flabel{font-size:12px;font-weight:700;color:var(--ink2);letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .flabel .btns{display:flex;gap:6px}
@@ -61,8 +67,7 @@
   .cell label{font-size:11.5px;color:var(--ink3);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
   .cell .hinti{color:var(--ink4);font-size:10.5px}
 
-  .tracknote{margin:0;font-size:11px;color:var(--ink3);line-height:1.6;word-break:keep-all}
-  .termhint{margin:0;font-size:10.5px;color:var(--ink3);line-height:1.6;word-break:keep-all;letter-spacing:-.01em}
+  .tracknote{margin:0;font-size:11px;color:var(--ink3);line-height:1.6;word-break:keep-all}  .termhint{margin:0;font-size:10.5px;color:var(--ink3);line-height:1.6;word-break:keep-all;letter-spacing:-.01em}
   .termhint b{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
   .tracknote b{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
   .tracknote .warn{color:var(--ink2)}
@@ -126,17 +131,20 @@
   .chkrow{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
   .clist{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
   .cempty{font-size:11px;color:var(--ink4);padding:1px 0;word-break:keep-all}
-  .crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:#fcfcfc}
-  .crow .cname{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;border-bottom:1px dotted transparent;padding-bottom:1px}
+  .crow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:#fcfcfc}
+  .crow .cname{flex:1 1 100%;font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;border-bottom:1px dotted transparent;padding-bottom:1px}
   .crow .cname:hover{border-bottom-color:var(--line2)}
   .crow .cname:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
-  .crow .cname-edit{width:100%;min-width:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:6px;padding:2px 5px;background:#fff;line-height:1.4}
+  .crow .cname-edit{flex:1 1 100%;width:100%;min-width:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:6px;padding:2px 5px;background:#fff;line-height:1.4}
   @media (max-width:480px){ .crow .cname-edit{font-size:16px} }
   .crow .cmeta{font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .crow .lock,.crow .sea{font-size:9.5px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:3px 6px;color:var(--ink3);cursor:pointer;white-space:nowrap;line-height:1.45}
+  .crow .lock,.crow .sea,.crow .now{font-size:9.5px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:3px 6px;color:var(--ink3);cursor:pointer;white-space:nowrap;line-height:1.45}
   .crow .lock.on{border-color:var(--ink);color:var(--ink);font-weight:700}
   .crow .sea{border-color:var(--line);background:var(--wash2);color:var(--ink4)}
   .crow .sea.on{border-color:var(--ink);background:#fff;color:var(--ink);font-weight:700}
+  .crow .now{border-color:var(--line);background:var(--wash2);color:var(--ink4)}
+  .crow .now.on{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:700}
+  .crow .del{margin-left:auto}
   .crow .del{border:0;background:none;color:var(--ink4);font-size:12px;cursor:pointer;padding:3px 2px;line-height:1}
   .chint{margin:4px 0 0;font-size:10.5px;color:var(--ink3);line-height:1.65;word-break:keep-all}
   .reqhint{margin:8px 0 2px;padding:7px 9px;border:1px solid var(--line2);border-left:3px solid var(--ink);border-radius:6px;background:#fbfaf7;color:var(--ink2)}
@@ -422,7 +430,11 @@
             </div>
             <div class="xrow">
               <div class="xlab"><b>학기당 수강 학점</b></div>
-              <div class="chips seg2" id="loadChips" role="radiogroup" aria-label="학기당 수강 학점"></div>
+              <div class="chips seg" id="loadChips" role="radiogroup" aria-label="학기당 수강 학점"></div>
+              <div class="xnum" id="loadWrap" hidden>
+                <input type="number" id="loadNum" min="6" max="40" step="1" inputmode="numeric" value="22" aria-label="학기당 수강 학점 직접 입력">
+                <span class="unit">학점</span>
+              </div>
             </div>
             <div class="xrow">
               <div class="xlab"><b>PASS 학점</b><span class="val" id="passVal">0학점</span></div>
@@ -490,6 +502,11 @@
             <label for="inDrop">학점포기 최대 <span class="hinti">(0 = 불가)</span></label>
             <input type="number" id="inDrop" value="6" min="0" max="30" step="1" inputmode="numeric">
           </div>
+        </div>
+        <div class="rcurrow">
+          <span class="rc-label"><b>이번 학기 재수강 중</b><span id="rcurHint"></span></span>
+          <input type="number" id="inRcur" value="0" min="0" max="60" step="1" inputmode="numeric" aria-label="이번 학기 수강 중인 재수강 학점">
+          <span class="unit">학점</span>
         </div>
       </div>
 
@@ -634,7 +651,7 @@ var FIX = {
   levelCap: 8         // 단계별 최대 표시
 };
 var DEFAULTS = { track:"custom", target: 3.50, term: 7, gradReq: 134, gpa: 2.84, credits: 91,
-                 retake: 7, drop: 6, extra: 0, hold: 0, pass: 0,
+                 retake: 7, drop: 6, extra: 0, hold: 0, pass: 0, rcur: 0,
                  scale: "4.5", retakeCap: "A0", termLoad: 18 };
 
 var TRACKS = [
@@ -767,6 +784,7 @@ var LEVEL_WHAT = {
 };
 
 var state = { track: DEFAULTS.track, target: DEFAULTS.target, period: "add0", seasons: 2, form: null, res: null, courses: [], cid: 1, extra: 0, hold: 0,
+              rcurManual: 0, loadCustom: false,
               scale: "4.5", retakeCap: "A0", termLoad: 18 };
 
 var $ = function(id){ return document.getElementById(id); };
@@ -823,8 +841,7 @@ function levelOf(D, Rr, Rs, E){
   if (Rs > 0) return 3;
   if (D > 0 || Rr > 0) return 2;
   return 1;
-}
-function tagOf(a){
+}function tagOf(a){
   var r = a / (SCALE_MAX || 4.5);
   if (r >= 0.95 - 1e-9) return { cls:"hard", txt:"빡빡함" };
   if (r >= 0.88 - 1e-9) return { cls:"do", txt:"도전" };
@@ -862,6 +879,7 @@ function optionSets(courses, maxSum, excludeIds, allowRequired, onlySeasonal){
   var limit = Math.max(0, Math.floor(maxSum));
   var pool = courses.filter(function(c){
     if (!c || !(c.credits > 0)) return false;
+    if (c.retaking) return false;          /* 이번 학기에 이미 재수강 중 — 포기·재수강 후보에서 빠짐 */
     if (excludeIds && excludeIds.indexOf(c.id) >= 0) return false;
     if (!allowRequired && c.required) return false;
     if (onlySeasonal && c.seasonal !== true) return false;
@@ -895,6 +913,9 @@ var EXTRA_STEPS = [0, 6, 12, 24, 36, 54, 72];
 function variantsFor(f, p, ctx){
   var out = [];
   var maxE = p.extra ? p.extra*(FIX.termCap || 18) : 0;
+  /* 이번 학기 수강신청은 이미 끝났다 → 새 정규 재수강은 다음 정규 학기부터만 가능 */
+  var regRoom = ctx.regRoom == null ? 1e9 : Math.max(0, ctx.regRoom);
+  var regCap = Math.min(f.retake, ctx.C0, regRoom);
   var Es = [0];
   if (maxE){
     EXTRA_STEPS.forEach(function(v){ if (v > 0 && v <= maxE && Es.indexOf(v) < 0) Es.push(v); });
@@ -908,7 +929,7 @@ function variantsFor(f, p, ctx){
     var seaCap = Math.min(ctx.sea * FIX.seasonCap, ctx.C0);
     drops.forEach(function(d){
       var dids = d.set.map(function(c){ return c.id; });
-      var regs = optionSets(f.courses, Math.min(f.retake, ctx.C0), dids, true);
+      var regs = optionSets(f.courses, regCap, dids, true);
       regs.forEach(function(rr){
         var used = dids.concat(rr.set.map(function(c){ return c.id; }));
         /* 계절 재수강은 계절학기 개설(계절 O) 과목에서만, 스위치를 켰을 때만 고른다 */
@@ -928,7 +949,7 @@ function variantsFor(f, p, ctx){
     });
   } else {
     var Ds = spread(f.drop);
-    var Rrs = spread(Math.min(f.retake, Math.max(0, ctx.C0)));
+    var Rrs = spread(regCap);
     var Rss = ctx.sea ? (f.retake > 0 ? [0, 6, 12, 18, 24].filter(function(v){ return v <= ctx.sea * FIX.seasonCap; }) : [0]) : [0];
     Ds.forEach(function(D){
       Rrs.forEach(function(Rr){
@@ -962,10 +983,11 @@ function spread(max){
 
 function evalRoute(ctx, p, v, clip){
   var D = v.D, Rr = v.Rr, Rs = v.Rs, E = v.E, R = Rr + Rs;
+  var rc = ctx.rcur || 0;                          // 이번 학기에 이미 듣고 있는 재수강 학점
   var post = ctx.post || 0;                        // 합격 후 더 이수하는 학점(이중전공 추가 + 유보)
   var Nwant = ctx.remain + D + E;                  // 지원 시점까지 들을 새 학점
   if (ctx.C0 - D < 0) return null;
-  var capLeft = Math.max(0, ctx.cap - R - post);   // 재수강·합격 후 학점도 학기 여유를 차지함
+  var capLeft = Math.max(0, ctx.cap - R - rc - post);  // 재수강·합격 후 학점도 학기 여유를 차지함
   var N = ctx.mid ? capLeft : (clip ? Math.min(Nwant, capLeft) : Nwant);
   if (N <= 0 || ctx.C0 - D + N <= 0) return null;
 
@@ -974,17 +996,17 @@ function evalRoute(ctx, p, v, clip){
   var totalCred = finalCred + (ctx.pass || 0);     // 졸업 학점(PASS 포함)
   var sRemoved = ctx.S0 - v.dropScore - v.retakeScore;  // 포기·재수강 반영 후 총점
   var capG = FIX.retakeCap;
-  var a = (ctx.T*cFinal - sRemoved - R*capG) / N;   // 신규 학점 필요 평균
-  var max = (sRemoved + R*capG + N*FIX.newMax + post*FIX.newMax) / finalCred; // 도달 가능 상한(졸업)
+  var a = (ctx.T*cFinal - sRemoved - R*capG - rc*capG) / N;   // 신규 학점 필요 평균
+  var max = (sRemoved + R*capG + rc*capG + N*FIX.newMax + post*FIX.newMax) / finalCred; // 도달 가능 상한(졸업)
 
   var level = levelOf(D, Rr, Rs, E);
   var gt = ctx.mid ? null : gradTermFor(ctx.f, p, ctx.sea, Nwant + post);
-  var fits = ctx.mid ? (N + R <= ctx.cap + 1e-9) : (Nwant + post + R <= ctx.cap + 1e-9);
+  var fits = ctx.mid ? (N + R + rc <= ctx.cap + 1e-9) : (Nwant + post + R + rc <= ctx.cap + 1e-9);
   var ok = fits && (R <= ctx.C0 + 1e-9) &&
            (a <= FIX.newMax + 1e-9) && (max >= ctx.T - 1e-9) && (ctx.mid || gt !== null);
 
   return {
-    D:D, Rr:Rr, Rs:Rs, E:E, R:R, N:N, Nwant:ctx.mid ? N : Nwant, post:post, mid:!!ctx.mid,
+    D:D, Rr:Rr, Rs:Rs, E:E, R:R, N:N, Nwant:ctx.mid ? N : Nwant, post:post, mid:!!ctx.mid, rcur:rc,
     cFinal:cFinal, finalCred:finalCred, totalCred:totalCred, pass:ctx.pass || 0,
     sRemoved:sRemoved,
     a:a, max:max, fits:fits,
@@ -1013,8 +1035,19 @@ function analyze(f, T){
   var remain = Math.max(0, RQ.applyReq - C0 - pass);
   var semLeft = Math.max(1, 8 - f.term + 1);
   var load = f.termLoad || 18;
+  /* 이번 학기 재수강 중(R_cur) — 이미 이수 학점에 들어 있는 재수강이다.
+     학점 수는 그대로 두고, 기존 성적만 재수강 상한으로 바꿔 다시 센다.
+     잔여 재수강 한도는 이미 반영된 것으로 보고, 아래 정규 재수강에서 빼지 않는다. */
+  var rcur = Math.max(0, Math.round(Number(f.rcur) || 0));
+  var rcMarked = 0, rcMarkedScore = 0;
+  (f.courses || []).forEach(function(c){
+    if (c && c.retaking){ rcMarked += c.credits; rcMarkedScore += gradeOf(c.grade) * c.credits; }
+  });
+  var rcExtra = Math.max(0, rcur - rcMarked);
+  var rcurOldScore = rcMarkedScore + FIX.oldGrade * rcExtra;
   var out = { T:T, f:f, C0:C0, S0:S0, remain:remain, semLeft:semLeft, per:{}, req:RQ,
               applyReq:RQ.applyReq, totalReq:RQ.total, postExtra:RQ.post, pass:pass,
+              rcur:rcur, rcurMarked:rcMarked, rcurExtra:rcExtra,
               load:load, keep: f.gpa >= T - 1e-9, periods:periodsFor(f.term) };
 
   out.periods.forEach(function(p){
@@ -1023,7 +1056,12 @@ function analyze(f, T){
       var cap = periodCap(p, sea, semLeft, load);
       var post = p.mid ? 0 : RQ.post;      /* 중간 목표는 그 시점 누적 평점만 본다 */
       var fill = p.mid ? cap : remain;      /* 중간 목표는 그 시점까지 쓸 수 있는 학점을 다 채우는 루트를 본다 */
-      var ctx = { T:T, C0:C0, S0:S0, remain:fill, cap:cap, f:f, sea:sea, post:post, pass:pass, mid:!!p.mid };
+      /* 새 정규 재수강을 넣을 수 있는 학점 = 이번 학기 뒤에 남은 정규 학기 × 학기당 학점 */
+      var afterSem = (p.mid ? p.semLeft : semLeft + (p.extra || 0)) - 1;
+      var regRoom = Math.max(0, afterSem) * load;
+      var rcUse = Math.min(rcur, cap);
+      var ctx = { T:T, C0:C0, S0:S0 - rcurOldScore, remain:fill, cap:cap, f:f, sea:sea, post:post,
+                  pass:pass, mid:!!p.mid, rcur:rcUse, regRoom:regRoom };
       var variants = variantsFor(f, p, ctx);
       var routes = [], fullMax = -Infinity, seen = {};
 
@@ -1047,7 +1085,8 @@ function analyze(f, T){
         return (x.level - y.level) || (x.a - y.a) || (x.gradAbs - y.gradAbs) || (x.N - y.N) || (x.D - y.D);
       });
       out.per[calcKey(p.key, sea)] = { p:p, sea:sea, cap:cap, semLeft:semLeft, routes:routes,
-                                       total:routes.length, bound:bound, boundMode:boundMode, mid:!!p.mid };
+                                       total:routes.length, bound:bound, boundMode:boundMode, mid:!!p.mid,
+                                       regRoom:regRoom, rcur:rcUse };
     });
   });
   return out;
@@ -1272,14 +1311,30 @@ function renderRetakeChips(){
       (k === "A0" ? "기본" : k === "A+" ? "상한 없음" : "학교 규정") + '</span></button>';
   }).join("");
 }
+var LOADS = [15, 18, 21, 22];
+var LOAD_SUB = { 15: "적게", 18: "기본", 21: "많이", 22: "최대" };
 function renderLoadChips(){
   var host = $("loadChips");
   if (!host) return;
-  host.innerHTML = [15, 18, 21].map(function(n){
+  var custom = !!state.loadCustom;
+  var known = !custom && LOADS.indexOf(Number(state.termLoad)) >= 0;
+  host.innerHTML = LOADS.map(function(n){
     return '<button type="button" class="chip" role="radio" aria-checked="' +
-      (state.termLoad === n) + '" data-l="' + n + '"><b>' + n + '학점</b><span>' +
-      (n === 18 ? "기본" : "학기당") + '</span></button>';
-  }).join("");
+      (known && Number(state.termLoad) === n) + '" data-l="' + n + '"><b>' + n + '학점</b><span>' +
+      (LOAD_SUB[n] || "학기당") + '</span></button>';
+  }).join("") +
+    '<button type="button" class="chip" role="radio" aria-checked="' + custom + '" data-l="custom"><b>직접</b><span>' +
+      (custom ? (Number(state.termLoad) || 18) + "학점" : "입력") + '</span></button>';
+  var wrap = $("loadWrap");
+  if (wrap) wrap.hidden = !custom;
+  var num = $("loadNum");
+  if (num && custom) num.value = String(Number(state.termLoad) || 18);
+}
+function setTermLoad(n, custom){
+  state.termLoad = clamp(Math.round(Number(n) || 18), 6, 40);
+  state.loadCustom = !!custom;
+  renderLoadChips();
+  syncSettings();
 }
 function renderGradeSelect(){
   var sel = $("cGrade");
@@ -1327,6 +1382,31 @@ function setTarget(v){
   $("tRange").style.setProperty("--pct", pct.toFixed(1) + "%");
   renderTrackNote();
 }
+/* ── 이번 학기 재수강 중(R_cur) ──
+   숫자 칸과 과목 목록의 `수강 중` 표시를 함께 쓴다. 목록에 표시한 과목 학점은
+   자동으로 숫자에 들어가고, 숫자가 더 크면 그만큼을 이번 학기 재수강으로 본다. */
+function markedRcur(){
+  var s = 0;
+  (state.courses || []).forEach(function(c){ if (c && c.retaking) s += c.credits; });
+  return s;
+}
+function rcurShown(){
+  return Math.max(0, Math.round(Math.max(state.rcurManual || 0, markedRcur())));
+}
+function syncRcurField(){
+  var el = $("inRcur");
+  if (el) el.value = String(rcurShown());
+  syncRcurHint();
+}
+function syncRcurHint(){
+  var el = $("rcurHint");
+  if (!el) return;
+  var m = markedRcur(), v = rcurShown();
+  el.textContent = m > 0
+    ? "목록에서 수강 중으로 표시한 " + m + "학점" + (v > m ? " + 직접 넣은 " + (v - m) + "학점" : "") + " · 잔여 한도에서 빼지 않아요"
+    : "이미 수강 중인 재수강 · 잔여 한도에서 빼지 않아요";
+}
+
 function readForm(){
   var errs = [];
   var term = parseInt($("inTerm").value, 10);
@@ -1336,8 +1416,9 @@ function readForm(){
   var retake = numOf($("inRetake").value);
   var drop = numOf($("inDrop").value);
   var pass = numOf($("inPass").value);
+  var rcurNum = numOf($("inRcur").value);
 
-  ["inGpa","inCred","inRetake","inDrop","inGrad","inPass"].forEach(function(id){ var el = $(id); if (el) el.classList.remove("err"); });
+  ["inGpa","inCred","inRetake","inDrop","inGrad","inPass","inRcur"].forEach(function(id){ var el = $(id); if (el) el.classList.remove("err"); });
 
   if (credits === null || credits < 0 || credits > 200){
     errs.push({ id:"inCred", msg:"이수 학점을 확인해 주세요." });
@@ -1352,6 +1433,9 @@ function readForm(){
   if (pass !== null && (pass < 0 || pass > 100)){
     errs.push({ id:"inPass", msg:"PASS 학점은 0~100 사이로 넣어 주세요." });
   }
+  if (rcurNum !== null && (rcurNum < 0 || rcurNum > 60)){
+    errs.push({ id:"inRcur", msg:"이번 학기 재수강 중 학점은 0~60 사이로 넣어 주세요." });
+  }
   if (errs.length) return { errs: errs };
   var lowSum = state.courses.reduce(function(t, c){ return t + c.credits; }, 0);
   if (state.courses.length && lowSum > credits + 1e-9){
@@ -1365,6 +1449,7 @@ function readForm(){
     gpa: gpa,
     credits: credits,
     pass: pass === null ? 0 : Math.round(pass),
+    rcur: rcurShown(),
     retake: retake === null ? 0 : clamp(retake, 0, 200),
     drop: drop === null ? 0 : clamp(drop, 0, 30),
     track: $("inTrack").value,
@@ -1548,7 +1633,7 @@ function parseTranscript(text){
 }
 
 function addCourse(c){
-  state.courses.push({ id: state.cid++, name: c.name, credits: c.credits, grade: c.grade, required: !!c.required, seasonal: c.seasonal === true });
+  state.courses.push({ id: state.cid++, name: c.name, credits: c.credits, grade: c.grade, required: !!c.required, seasonal: c.seasonal === true, retaking: c.retaking === true });
 }
 function courseIdx(id){
   for (var i=0;i<state.courses.length;i++) if (state.courses[i].id === id) return i;
@@ -1607,6 +1692,9 @@ function renderCourses(){
         '<button type="button" class="sea' + (c.seasonal ? " on" : "") + '" data-act="sea" data-id="' + c.id + '" ' +
           'title="계절학기에 개설되는 과목인지" aria-pressed="' + (c.seasonal ? "true" : "false") + '">' +
           (c.seasonal ? "계절 O" : "계절 X") + "</button>" +
+        '<button type="button" class="now' + (c.retaking ? " on" : "") + '" data-act="now" data-id="' + c.id + '" ' +
+          'title="' + (c.retaking ? "이번 학기에 재수강 중 — 누르면 해제" : "이번 학기에 이미 재수강 중인 과목이면 눌러 표시") + '" ' +
+          'aria-pressed="' + (c.retaking ? "true" : "false") + '">' + (c.retaking ? "✓ 수강 중" : "수강 중") + "</button>" +
         '<button type="button" class="del" data-act="del" data-id="' + c.id + '" aria-label="삭제">✕</button>' +
       "</li>";
     }).join("");
@@ -1625,6 +1713,7 @@ function renderCourses(){
     badge.className = "badge";
     badge.textContent = "선택";
   }
+  syncRcurHint();
 }
 function statusMsg(text, warn){
   var el = $("parseMsg");
@@ -2474,6 +2563,7 @@ function renderResult(){
   }
   var meta = "현재 <b>" + fmt2(f.gpa) + "</b> (" + f.credits + "학점)";
   if (res.pass) meta += " + PASS " + res.pass + "학점";
+  if (res.rcur) meta += " · 이번 학기 재수강 중 <b>" + res.rcur + "학점</b>";
   if (cur.mid){
     meta += " · " + esc(cur.at) + "까지 쓸 수 있는 <b>" + period.cap + "</b>학점";
   } else {
@@ -2492,6 +2582,14 @@ function renderResult(){
   $("sumLegend").innerHTML = legend;
 
   var notes = [];
+  if (period.regRoom === 0 && f.retake > 0){
+    notes.push(cur.mid
+      ? "이번 학기 수강신청은 이미 끝났어요. 새 정규 재수강은 넣지 않았고, 학점포기·계절 재수강은 쓸 수 있어요."
+      : "이번 학기 수강신청이 끝났고 다음 정규 학기도 남아 있지 않아, 새 정규 재수강은 넣지 않았어요.");
+  }
+  if (res.rcur){
+    notes.push("이번 학기 재수강 중 <b>" + res.rcur + "학점</b>은 이미 이수 학점에 들어 있는 것으로 보고, 학점은 그대로 둔 채 기존 성적만 재수강 상한(" + retakeLabel() + ")으로 바꿔 계산했어요.");
+  }
   if (cur.mid && res.req.post){
     notes.push("중간 목표는 그 시점 누적 평점으로 판정해요. 이중전공 추가·유보 학점은 넣지 않았어요.");
   }
@@ -2547,6 +2645,8 @@ function impossibleHTML(cur, period, res){
     ? '<p class="imp-big">' + esc(cur.at) + '까지는 최대 <b>' + fmt2(bound) + "</b>예요</p>"
     : '<p class="imp-big">이 기간에는 최대 <b>' + fmt2(bound) + "</b>까지예요</p>";
   html += '<p class="imp-sub">' + shortReason(period, res, bound, period.boundMode) + ".</p>";
+  if (period.regRoom === 0)
+    html += '<p class="imp-fine">이번 학기 수강신청은 이미 끝났고 다음 정규 학기도 남아 있지 않아, 새 정규 재수강은 넣지 않았어요(학점포기·계절 재수강은 가능해요).</p>';
 
   /* 다음 단계 제안: 더 나중 시점(중간 목표·추가학기) → 계절 횟수 → 둘 다 */
   var list = res.periods || PERIODS;
@@ -2670,18 +2770,14 @@ function detailHTML(r, res){
   });
 
   var rows = [];
-  if (r.hasPlan){
-    if ((r.dropSet || []).length) rows.push(["포기", setNames(r.dropSet).join(" + ")]);
-    else if (r.D) rows.push(["학점포기", "<b>" + r.D + "학점</b>"]);
-    if ((r.regSet || []).length) rows.push(["정규 재수강", setNames(r.regSet).join(" + ") + " → " + retakeLabel()]);
-    else if (r.Rr) rows.push(["정규 재수강", "<b>" + r.Rr + "학점</b> → " + retakeLabel()]);
-    if ((r.seaSet || []).length) rows.push(["계절 재수강", setNames(r.seaSet).join(" + ")]);
-    else if (r.Rs) rows.push(["계절 재수강", "<b>" + r.Rs + "학점</b>"]);
-  } else {
-    if (r.D) rows.push(["학점포기", "<b>" + r.D + "학점</b> (C0 가정)"]);
-    if (r.Rr) rows.push(["정규 재수강", "<b>" + r.Rr + "학점</b> → " + retakeLabel()]);
-    if (r.Rs) rows.push(["계절 재수강", "<b>" + r.Rs + "학점</b>"]);
-  }
+  var dropSet = r.dropSet || [], regSet = r.regSet || [], seaSet = r.seaSet || [];
+  if (dropSet.length) rows.push(["포기", setNames(dropSet).join(" + ")]);
+  else if (r.D) rows.push(["학점포기", "<b>" + r.D + "학점</b>" + (r.hasPlan ? "" : " (C0 가정)")]);
+  if (r.rcur) rows.push(["이번 학기 재수강", "<b>" + r.rcur + "학점</b> → " + retakeLabel() + " (수강 중)"]);
+  if (regSet.length) rows.push(["정규 재수강", setNames(regSet).join(" + ") + " → " + retakeLabel()]);
+  else if (r.Rr) rows.push(["정규 재수강", "<b>" + r.Rr + "학점</b> → " + retakeLabel()]);
+  if (seaSet.length) rows.push(["계절 재수강", setNames(seaSet).join(" + ")]);
+  else if (r.Rs) rows.push(["계절 재수강", "<b>" + r.Rs + "학점</b>"]);
   if (r.E) rows.push(["추가 학점", "<b>" + r.E + "학점</b>"]);
   var q = res.req;
   if (r.mid){
@@ -2698,18 +2794,21 @@ function detailHTML(r, res){
     rows.push(["예상 졸업", "<b>" + r.gradLabelTxt + "</b>" + (r.late ? " · " + r.late + "학기 늦음" : "")]);
   }
 
+  var rcPart = r.rcur ? " − 이번 학기 재수강 " + r.rcur + " × " + fmt2(FIX.retakeCap) : "";
   var formula = "남은 과목 평균 = (목표 " + fmt2(res.T) + " × " + r.cFinal + " − " + fmt1(r.sRemoved) +
-    " − 재수강 " + r.R + " × " + fmt2(FIX.retakeCap) + ") ÷ " + r.N + " = " + fmt2(aNum) + "\n" +
+    " − 재수강 " + r.R + " × " + fmt2(FIX.retakeCap) + rcPart + ") ÷ " + r.N + " = " + fmt2(aNum) + "\n" +
     "최종 산출학점 = 이수 " + res.C0 + " − 포기 " + r.D + " + 남은 " + r.N + " = " + r.cFinal;
   if (r.mid){
     formula = "새 과목 평균 = (목표 " + fmt2(res.T) + " × " + r.cFinal + " − " + fmt1(r.sRemoved) +
-      " − 재수강 " + r.R + " × " + fmt2(FIX.retakeCap) + ") ÷ " + r.N + " = " + fmt2(aNum) + "\n" +
-      "새 과목 = 쓸 수 있는 " + (r.N + r.R) + "학점 − 재수강 " + r.R + " = " + r.N + "학점\n" +
+      " − 재수강 " + r.R + " × " + fmt2(FIX.retakeCap) + rcPart + ") ÷ " + r.N + " = " + fmt2(aNum) + "\n" +
+      "새 과목 = 쓸 수 있는 " + (r.N + r.R + r.rcur) + "학점 − 재수강 " + r.R +
+        (r.rcur ? " − 이번 학기 " + r.rcur : "") + " = " + r.N + "학점\n" +
       "이수 학점 = 이수 " + res.C0 + " − 포기 " + r.D + " + 새 과목 " + r.N + " = " + r.cFinal;
   }
 
   var tips = [];
   if (r.a >= 4.3) tips.push("사실상 A0~A+ 중심으로 받아야 하는 루트예요.");
+  if (r.rcur) tips.push("이번 학기 재수강 중인 " + r.rcur + "학점은 학점 수가 늘지 않고 기존 성적만 바뀌어요.");
   if (r.D || r.Rr || r.Rs) tips.push("포기·재수강 과목은 입력한 목록에서 등급이 낮은 순으로 골랐어요.");
   if (r.Rs) tips.push("계절 재수강은 계절 O 과목만, 재수강 한도 밖으로 잡았어요.");
   tips = tips.slice(0, 2);
@@ -2739,10 +2838,13 @@ function assumeHTML(f, sea, p){
   var hasCourses = !!(f && f.courses && f.courses.length);
   var load = (f && f.termLoad) || 18;
   var mid = !!(p && p.mid);
+  var rcur = Math.max(0, Math.round(Number(f && f.rcur) || 0));
   return "<ul>" +
     "<li><b>" + (mid ? "새 과목 평균" : "남은 과목 평균") + "</b>은 목표를 맞추려면 " +
       (mid ? esc(p.at) + "까지 새로 듣는 학점" : "남은 학점") + "에서 받아야 하는 평균이에요. 포기한 학점은 다시 채우고, 재수강은 " + retakeLabel() + "까지만 반영해요.</li>" +
     (mid ? "<li><b>중간 목표</b>는 그 시점까지 쓸 수 있는 학점(학기 " + p.semLeft + "개 × " + load + "학점 + 계절 " + Math.min(sea, FIX.seasonMax) + "회 × 6학점) 안에서 그 시점 누적 평점만 판정해요. 졸업 학점·이중전공 추가·유보 학점은 넣지 않아요.</li>" : "") +
+    "<li><b>이번 학기 재수강 중(R_cur)</b>은 이미 수강신청이 끝나 수강 중인 재수강이에요. 학점 수는 이수 학점에 이미 들어 있는 것으로 보고 그대로 두고, 기존 성적만 재수강 상한으로 바꿔 다시 계산해요. 잔여 재수강 한도에서는 빼지 않고(이미 반영된 것으로 봄), 그 과목은 정규·계절 재수강과 학점포기 후보에서 빼요.</li>" +
+    "<li><b>새 정규 재수강은 다음 정규 학기부터</b> 넣어요. 이번 학기 수강신청은 이미 끝났으므로, 이번 학기 말까지가 목표면 정규 재수강은 0학점이고 학점포기·계절 재수강만 쓸 수 있어요.</li>" +
     "<li>" + (hasCourses ? "포기·재수강 과목은 입력한 목록에서 등급이 낮은 순으로, 필수는 포기에서 빼고 골랐어요." : "C+ 이하 과목을 넣으면 실제 과목 이름과 등급으로 다시 계산해요.") + "</li>" +
     "<li>기간은 학기당 " + load + "학점, 추가학기 1회 " + load + "학점, 계절학기 1회 6학점으로 계산했어요. 계절 재수강은 계절 O 과목만 가능해요.</li>" +
     "<li>필수·PASS·졸업인증은 학교마다 달라요. 실제 학사 규정은 학교 안내로 확인하세요.</li>" +
@@ -2923,10 +3025,29 @@ $("retakeChips").addEventListener("click", function(e){
 $("loadChips").addEventListener("click", function(e){
   var b = e.target.closest(".chip");
   if (!b) return;
-  state.termLoad = Number(b.getAttribute("data-l")) || 18;
-  syncAttrChips("loadChips", "data-l", state.termLoad);
-  syncSettings();
+  var v = b.getAttribute("data-l");
+  if (v === "custom"){
+    setTermLoad(state.termLoad || 18, true);
+    try { $("loadNum").focus(); $("loadNum").select(); } catch(err){}
+  } else {
+    setTermLoad(Number(v), false);
+  }
   if (!$("paneResult").hidden && state.form) renderResult();
+});
+$("loadNum").addEventListener("input", function(e){
+  var n = numOf(e.target.value);
+  if (n === null) return;
+  state.termLoad = clamp(Math.round(n), 6, 40);
+  state.loadCustom = true;
+  syncSettings();
+});
+$("loadNum").addEventListener("blur", function(e){
+  var n = numOf(e.target.value);
+  state.termLoad = clamp(Math.round(n === null ? 18 : n), 6, 40);
+  state.loadCustom = true;
+  e.target.value = String(state.termLoad);
+  renderLoadChips();
+  syncSettings();
 });
 $("inPass").addEventListener("input", function(){ syncSettings(); });
 $("inPass").addEventListener("blur", function(){
@@ -2968,9 +3089,12 @@ $("btnSample").addEventListener("click", function(){
   $("inRetake").value = DEFAULTS.retake;
   $("inDrop").value = DEFAULTS.drop;
   $("inPass").value = "0";
+  state.rcurManual = 0;
+  $("inRcur").value = "0";
+  syncRcurField();
   syncSettings();
   showMsg("");
-  ["inGpa","inCred","inGrad","inRetake","inDrop"].forEach(function(id){ $(id).classList.remove("err"); });
+  ["inGpa","inCred","inGrad","inRetake","inDrop","inRcur"].forEach(function(id){ $(id).classList.remove("err"); });
 });
 $("btnClear").addEventListener("click", function(){
   state.seasons = 2; syncSeaChips();
@@ -2985,9 +3109,12 @@ $("btnClear").addEventListener("click", function(){
   $("inRetake").value = "";
   $("inDrop").value = "";
   $("inPass").value = "0";
+  state.rcurManual = 0;
+  $("inRcur").value = "0";
+  syncRcurField();
   syncSettings();
-  ["inGpa","inCred","inGrad","inRetake","inDrop"].forEach(function(id){ $(id).classList.remove("err"); });
-  showMsg("내 성적 4칸을 비웠어요. 값을 입력하고 확인을 눌러 주세요.");
+  ["inGpa","inCred","inGrad","inRetake","inDrop","inRcur"].forEach(function(id){ $(id).classList.remove("err"); });
+  showMsg("내 성적 칸을 비웠어요. 값을 입력하고 확인을 눌러 주세요.");
 });
 $("btnCalc").addEventListener("click", goResult);
 $("btnBack").addEventListener("click", goInput);
@@ -3044,6 +3171,9 @@ $("btnSamplePaste").addEventListener("click", function(){
 $("btnClearCourses").addEventListener("click", function(){
   state.courses = []; state.cid = 1; renderCourses();
   $("pasteBox").value = "";
+  state.rcurManual = 0;
+  $("inRcur").value = "0";
+  syncRcurField();
   statusMsg("목록을 비웠어요. 과목 없이 숫자만으로 계산해요.", false);
 });
 
@@ -3087,13 +3217,22 @@ $("courseList").addEventListener("click", function(e){
     state.courses[idx].required = !state.courses[idx].required;
   } else if (act === "sea"){
     state.courses[idx].seasonal = !state.courses[idx].seasonal;
+  } else if (act === "now"){
+    state.courses[idx].retaking = !state.courses[idx].retaking;
+    syncRcurField();
   }
   renderCourses();
 });
 
-["inGpa","inCred","inRetake","inDrop","inGrad","inPass"].forEach(function(id){
-  $(id).addEventListener("input", function(){ $(id).classList.remove("err"); showMsg(""); renderXNote(); });
+["inGpa","inCred","inRetake","inDrop","inGrad","inPass","inRcur"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    $(id).classList.remove("err");
+    showMsg("");
+    renderXNote();
+    if (id === "inRcur"){ state.rcurManual = Math.max(0, Math.round(numOf(this.value) || 0)); syncRcurHint(); }
+  });
 });
+$("inRcur").addEventListener("blur", function(){ syncRcurField(); });
 
 document.addEventListener("keydown", function(e){
   if (e.key === "Enter" && !$("paneInput").hidden){
