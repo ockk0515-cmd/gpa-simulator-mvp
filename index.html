@@ -755,14 +755,15 @@ var gradeOf = function(g){
    applyReq : 지원 시점 목표 학점 = 졸업 필요 학점 − 유보 학점 (여기서 목표 평점을 판정)
    total    : 졸업까지 총 이수 학점 = 졸업 필요 학점 + 이중전공 추가 학점
    post     : 합격 후 더 이수하는 학점 = 이중전공 추가 + 유보 */
-function reqOf(f, C0){
+function reqOf(f, C0, P){
   var grad = Math.max(1, Math.round(Number(f && f.gradReq) || 0));
   var extra = Math.max(0, Math.min(60, Math.round(Number(f && f.extra) || 0)));
   var holdReq = Math.max(0, Math.min(3, Math.round(Number(f && f.hold) || 0)));
   var hold = holdReq, holdCut = false;
-  /* 이미 지원 시점 학점을 넘었으면 유보는 의미가 없다: 음수를 만들지 않고 0으로 낮춘다 */
+  /* 이미 지원 시점 학점을 넘었으면 유보는 의미가 없다: 음수를 만들지 않고 줄인다 */
   if (C0 != null && hold > 0){
-    var room = Math.max(0, grad - Math.max(0, C0));
+    var earned = Math.max(0, C0) + Math.max(0, Number(P) || 0);
+    var room = Math.max(0, grad - earned);
     if (hold > room){ hold = room; holdCut = true; }
   }
   if (hold > grad - 1) hold = Math.max(0, grad - 1);
@@ -963,9 +964,9 @@ function analyze(f, T){
   FIX.termCap = f.termLoad || 18;
   FIX.newMax = SCALE_MAX;
   FIX.retakeCap = retakeValue();
-  var RQ = reqOf(f, f.credits);
-  var C0 = f.credits, S0 = C0 * f.gpa;
   var pass = Math.max(0, Math.round(Number(f.pass) || 0));
+  var RQ = reqOf(f, f.credits, pass);
+  var C0 = f.credits, S0 = C0 * f.gpa;
   var remain = Math.max(0, RQ.applyReq - C0 - pass);
   var semLeft = Math.max(1, 8 - f.term + 1);
   var load = f.termLoad || 18;
@@ -1158,7 +1159,7 @@ function renderXNote(){
   if (!el) return;
   var grad = numOf($("inGrad").value) || 0;
   var cred = numOf($("inCred").value) || 0;
-  var q = reqOf({ gradReq: grad, extra: state.extra, hold: state.hold }, cred);
+  var q = reqOf({ gradReq: grad, extra: state.extra, hold: state.hold }, cred, numOf($("inPass").value) || 0);
   if (!q.post){ el.hidden = true; el.innerHTML = ""; syncSettings(); return; }
   el.hidden = false;
   var t = "지원 " + q.applyReq + "학점에서 판정 → 합격 후 +" + q.post + " → 졸업 " + q.total + "학점";
