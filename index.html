@@ -385,16 +385,18 @@ var FIX = {
 var DEFAULTS = { track:"custom", target: 3.50, term: 7, gradReq: 134, gpa: 2.84, credits: 91, retake: 7, drop: 6 };
 
 var TRACKS = [
-  { key:"custom", label:"일반 · 직접 입력 (134학점)", grad:134, target:3.50, cut:null,
-    note:"졸업 학점과 목표를 직접 넣어요." },
+  { key:"custom", label:"직접 입력 (기본)", grad:134, target:3.50, cut:null,
+    note:"정해진 트랙 없이 내 졸업 학점과 목표 평점을 직접 넣는 기본 모드예요." },
+  { key:"sub", label:"1전공 + 부전공 (134학점)", grad:134, target:3.30, cut:null,
+    note:"1전공에 부전공을 함께 이수해 졸업하는 기준이에요." },
+  { key:"double", label:"1전공 + 이중전공 (134학점)", grad:134, target:3.40, cut:3.30,
+    note:"1전공 42 + 이중전공 42학점 예시. 이중전공 지원 기준은 3.30 안팎이에요." },
+  { key:"biz2", label:"상경·경영 이중전공 진입 목표 (134학점)", grad:134, target:3.50, cut:3.50,
+    note:"경영·상경 이중전공 변경·진입 지원 컷 3.50을 목표로 잡는 기준이에요. 필수과목이 많아요." },
   { key:"human", label:"어문·인문 단일전공 (130학점)", grad:130, target:3.30, cut:null,
-    note:"이중전공 없이 단일전공으로 졸업하는 예시." },
-  { key:"human2", label:"어문·인문 + 이중전공 (134학점)", grad:134, target:3.40, cut:3.30,
-    note:"1전공 42 + 이중전공 42학점 예시. 인문 이중전공 지원 기준은 3.30 안팎." },
-  { key:"biz2", label:"상경·경영 이중전공 목표 (134학점)", grad:134, target:3.50, cut:3.50,
-    note:"경영 이중전공 지원 기준 3.50 안팎. 필수과목이 많아요." },
+    note:"이중전공 없이 단일전공으로 졸업하는 기준이에요." },
   { key:"deep", label:"단일전공 + 심화 (134학점)", grad:134, target:3.30, cut:null,
-    note:"심화·부전공 12~18학점을 더해 134학점을 채우는 예시." }
+    note:"전공심화 과정을 더해 134학점을 채우는 기준이에요." }
 ];
 
 var GRADE = { "A+":4.5, "A0":4.0, "B+":3.5, "B0":3.0, "C+":2.5, "C0":2.0, "D+":1.5, "D0":1.0, "F":0.0 };
