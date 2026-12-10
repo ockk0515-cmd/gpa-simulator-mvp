@@ -2680,11 +2680,14 @@ $("inExtra").addEventListener("change", function(e){
   showMsg("");
 });
 $("extraNum").addEventListener("input", function(e){
+  if ($("inExtra").value !== "custom") return;
   var n = numOf(e.target.value);
   state.extra = clamp(Math.round(n === null ? 0 : n), 0, 60);
   renderXNote();
 });
 $("extraNum").addEventListener("blur", function(e){
+  /* 직접 입력을 벗어난 뒤(다른 옵션 선택)에는 값을 되돌리지 않는다 */
+  if ($("inExtra").value !== "custom") return;
   var n = numOf(e.target.value);
   state.extra = clamp(Math.round(n === null ? 0 : n), 0, 60);
   e.target.value = String(state.extra);
