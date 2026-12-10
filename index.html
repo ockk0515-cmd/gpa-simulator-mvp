@@ -62,6 +62,8 @@
   .cell .hinti{color:var(--ink4);font-size:10.5px}
 
   .tracknote{margin:0;font-size:11px;color:var(--ink3);line-height:1.6;word-break:keep-all}
+  .termhint{margin:0;font-size:10.5px;color:var(--ink3);line-height:1.6;word-break:keep-all;letter-spacing:-.01em}
+  .termhint b{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
   .tracknote b{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
   .tracknote .warn{color:var(--ink2)}
 
@@ -408,6 +410,7 @@
             <input type="number" id="inGrad" value="134" min="1" max="200" step="1" inputmode="numeric">
           </div>
         </div>
+        <p class="termhint" id="termHint"></p>
       </div>
 
       <div class="field">
@@ -510,7 +513,7 @@
       </div>
 
       <div class="field">
-        <div class="flabel"><span>계절학기 활용</span><span class="opt" id="seaCapHint">2회 · 최대 12학점</span></div>
+        <div class="flabel"><span>계절학기 활용</span><span class="opt" id="seaCapHint">2회 이하 · 12학점</span></div>
         <div class="chips seg" id="seaChips" role="radiogroup" aria-label="계절학기 활용 횟수"></div>
       </div>
 
@@ -615,23 +618,26 @@ var SAMPLE_TRANSCRIPT = [
 ].join("\n");
 
 /* 목표 달성 기간: 추가학기 수(0~4+)만 담당. 계절학기 횟수는 별도 칩(#seaChips)이 담당한다.
-   → "추가 +2학기 · 계절 0회"부터 "추가 +4학기 이상 · 계절 4회"까지 25가지 조합을 그대로 고를 수 있다. */
+   → "추가 2학기 이하 · 계절 안 함"부터 "추가 4학기 이상 · 계절 4회 이상"까지 25가지 조합을 그대로 고를 수 있다. */
 var PERIODS = [
-  { key:"add0", b:"정규 학기 내",     s:"추가 0학기 · 제때 졸업", extra:0 },
-  { key:"add1", b:"추가 +1학기",      s:"추가 18학점",             extra:1 },
-  { key:"add2", b:"추가 +2학기",      s:"추가 36학점",             extra:2 },
-  { key:"add3", b:"추가 +3학기",      s:"추가 54학점",             extra:3 },
-  { key:"add4", b:"추가 +4학기 이상", s:"추가 72학점 · 휴학 포함", extra:4, unbounded:true }
+  { key:"add0", b:"정규 학기 내",   s:"추가 0학기 · 제때 졸업", extra:0 },
+  { key:"add1", b:"추가 1학기 이하",   s:"추가 18학점",             extra:1 },
+  { key:"add2", b:"추가 2학기 이하",   s:"추가 36학점",             extra:2 },
+  { key:"add3", b:"추가 3학기 이하",   s:"추가 54학점",             extra:3 },
+  { key:"add4", b:"추가 4학기 이상",   s:"추가 72학점 · 휴학 포함", extra:4, unbounded:true }
 ];
 /* 계절학기 활용 횟수: 0(안 함) · 1회 6 · 2회 12 · 3회 18 · 4회 이상 24학점 */
 var SEASONS = [
-  { n:0, b:"안 함",    s:"0학점" },
-  { n:1, b:"1회",      s:"6학점" },
-  { n:2, b:"2회",      s:"12학점" },
-  { n:3, b:"3회",      s:"18학점" },
-  { n:4, b:"4회 이상", s:"24학점" }
+  { n:0, b:"안 함",      s:"0학점" },
+  { n:1, b:"1회 이하",   s:"6학점" },
+  { n:2, b:"2회 이하",   s:"12학점" },
+  { n:3, b:"3회 이하",   s:"18학점" },
+  { n:4, b:"4회 이상",   s:"24학점" }
 ];
-function seaLabel(n){ return n ? "계절 " + n + "회" : "계절 안 함"; }
+function seaLabel(n){
+  if (!n) return "계절 안 함";
+  return "계절 " + n + "회" + (n >= FIX.seasonMax ? " 이상" : " 이하");
+}
 function calcKey(pkey, sea){ return pkey + "|" + sea; }
 function periodLabel(p, sea){ return p.b + " · " + seaLabel(sea); }
 function periodCap(p, sea, semLeft){
@@ -1014,7 +1020,7 @@ function syncSeaChips(){
   }
   var hint = $("seaCapHint");
   if (hint) hint.textContent = state.seasons
-    ? state.seasons + (state.seasons >= FIX.seasonMax ? "회 이상" : "회") + " · 최대 " + (Math.min(state.seasons, FIX.seasonMax)*FIX.seasonCap) + "학점"
+    ? state.seasons + (state.seasons >= FIX.seasonMax ? "회 이상" : "회 이하") + " · " + (Math.min(state.seasons, FIX.seasonMax)*FIX.seasonCap) + "학점"
     : "안 함 · 계절 학점 없음";
 }
 function renderExtraSelect(){
@@ -1064,6 +1070,17 @@ function renderXNote(){
   html += "졸업 <b>" + q.total + "학점</b>을 채워요.";
   if (cred > 0 && cred >= q.applyReq) html += " 지금 이수 학점(" + cred + ")이 이미 지원 시점 학점에 닿았어요.";
   el.innerHTML = html;
+}
+/* 현재 학기 안내: 몇 학기 재학 중이고, 어디까지(=직전 학기)의 성적이 기준인지 */
+function renderTermHint(){
+  var el = $("termHint");
+  if (!el) return;
+  var term = parseInt($("inTerm").value, 10);
+  if (!isFinite(term)) term = DEFAULTS.term;
+  term = clamp(term, 1, 8);
+  el.textContent = term === 1
+    ? "1학기 재학 중 · 아직 확정된 직전 학기 성적이 없어요 (이번 학기 포함 정규 8학기 남음)"
+    : term + "학기 재학 중 → 직전(" + (term - 1) + "학기)까지 성적 기준 · 이번 학기 포함 정규 " + (9 - term) + "학기 남음";
 }
 function syncChips(){
   var btns = $("chips").children;
@@ -2562,6 +2579,7 @@ renderSeaChips();
 renderCourses();
 renderExtraSelect();
 renderHoldChips();
+renderTermHint();
 setTarget(DEFAULTS.target);
 renderTrackNote();
 renderXNote();
@@ -2574,6 +2592,8 @@ $("tNum").addEventListener("change", function(e){
   setTarget(n);
 });
 $("tNum").addEventListener("blur", function(e){ e.target.value = state.target.toFixed(2); });
+
+$("inTerm").addEventListener("change", function(){ renderTermHint(); });
 
 $("inTrack").addEventListener("change", function(e){
   var t = trackOf(e.target.value);
@@ -2659,6 +2679,7 @@ $("btnSample").addEventListener("click", function(){
   statusMsg("C+ 이하 과목을 넣으면 결과 카드에 어떤 과목을 포기·재수강할지 이름까지 나와요.", false);
   setTarget(DEFAULTS.target);
   $("inTerm").value = String(DEFAULTS.term);
+  renderTermHint();
   $("inGrad").value = DEFAULTS.gradReq;
   $("inGpa").value = DEFAULTS.gpa.toFixed(2);
   $("inCred").value = DEFAULTS.credits;
@@ -2674,6 +2695,7 @@ $("btnClear").addEventListener("click", function(){
   renderExtraSelect(); syncHoldChips(); renderXNote();
   setTarget(DEFAULTS.target);
   $("inTerm").value = String(DEFAULTS.term);
+  renderTermHint();
   $("inGrad").value = DEFAULTS.gradReq;
   $("inGpa").value = "";
   $("inCred").value = "";
