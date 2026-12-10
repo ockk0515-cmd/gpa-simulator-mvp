@@ -75,6 +75,12 @@
   .chip span{font-size:10.5px;color:var(--ink3);word-break:keep-all}
   .chip[aria-checked="true"]{border-color:var(--ink);background:var(--wash);box-shadow:inset 0 0 0 1px var(--ink)}
   .chip[aria-checked="true"] span{color:var(--ink2)}
+  .chip.wide{grid-column:1/-1}
+  /* ── 계절학기 횟수 칩 ── */
+  .chips.seg{grid-template-columns:repeat(5,1fr);gap:5px}
+  .chips.seg .chip{padding:9px 2px;align-items:center;text-align:center;gap:1px;border-radius:10px}
+  .chips.seg .chip b{font-size:11px;letter-spacing:-.04em;white-space:nowrap}
+  .chips.seg .chip span{font-size:9.5px;white-space:nowrap}
 
   .primary{width:100%;height:52px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em;cursor:pointer}
   .primary:active{background:#2b2b2b}
@@ -153,6 +159,7 @@
   .sumline .n{font-variant-numeric:tabular-nums}
   .sumline small{font-size:11.5px;font-weight:500;color:var(--ink3);letter-spacing:0}
   .summeta{font-size:11.5px;color:var(--ink3);margin:7px 0 0;word-break:keep-all;line-height:1.6}
+  .summeta .off{color:var(--ink4);font-size:10.5px}
   .sumnote{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--ink2);word-break:keep-all}
   .sumlegend{margin:9px 0 0;font-size:10.5px;color:var(--ink4);word-break:keep-all;line-height:1.6}
   .sumlegend b{color:var(--ink3);font-weight:600}
@@ -174,10 +181,14 @@
   .tag.mid{border-color:var(--ink);color:var(--ink)}
   .tag.easy{background:var(--wash2);border-color:var(--wash2);color:var(--ink2)}
   .rlvl{font-size:10.5px;color:var(--ink4);word-break:keep-all}
-  .rstats{display:flex;gap:16px;flex-wrap:wrap;margin-top:1px}
+  .rstats{display:flex;gap:13px;flex-wrap:wrap;margin-top:1px}
   .rstats div{display:flex;flex-direction:column;gap:0;min-width:0}
   .rstats b{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.015em;line-height:1.4}
-  .rstats span{font-size:10px;color:var(--ink4);letter-spacing:.01em}
+  .rstats span{font-size:9.5px;color:var(--ink4);letter-spacing:.01em;word-break:keep-all}
+  .rdelta{display:block;font-size:10px;color:var(--ink4);font-variant-numeric:tabular-nums;line-height:1.5;margin-top:-1px}
+  .rdelta b{color:var(--ink2);font-weight:600}
+  .rdelta .up{color:var(--ink);font-weight:700}
+  .rdelta .down{color:var(--ink3);font-weight:700}
   .rchev{color:var(--ink4);font-size:13px;margin-top:3px;text-align:right}
 
   .rdetail{border-top:1px dashed var(--line2);padding:13px 14px 15px;font-size:12px;color:var(--ink2);display:none}
@@ -191,6 +202,37 @@
   .dtips{margin:11px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
   .dtips li{display:grid;grid-template-columns:8px 1fr;gap:6px;font-size:11.5px;color:var(--ink2);word-break:keep-all;line-height:1.55}
   .dtips li:before{content:"·";color:var(--ink4)}
+
+  /* ── 상세: 결과 요약 + 성적별 표 + 계산식 접기 ── */
+  .rsum{border:1px solid var(--line2);border-radius:var(--rs);padding:13px;background:var(--wash)}
+  .rsum-k{font-size:10.5px;color:var(--ink3);margin:0;letter-spacing:-.01em}
+  .rsum-big{font-size:16.5px;font-weight:700;letter-spacing:-.03em;margin:4px 0 0;line-height:1.35;word-break:keep-all}
+  .rsum-big b{font-variant-numeric:tabular-nums}
+  .rsum-sub{font-size:11px;color:var(--ink2);margin:5px 0 0;line-height:1.65;word-break:keep-all}
+  .rsum-sub b{font-variant-numeric:tabular-nums}
+  .rsum-drop{margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line2);font-size:11px;color:var(--ink2);line-height:1.6;word-break:keep-all}
+  .rsum-drop b{font-variant-numeric:tabular-nums}
+  .rsum-drop .up{color:var(--ink);font-weight:700}
+  .rsum-drop .down{color:var(--ink3);font-weight:700}
+  .rsum-fine{font-size:10px;color:var(--ink4)}
+  .gprev-wrap{margin-top:12px}
+  .gprev-k{font-size:10.5px;color:var(--ink3);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;line-height:1.5}
+  .gprev-k span{color:var(--ink4)}
+  .gprev{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+  .gprev .gc{border:1px solid var(--line);border-radius:8px;padding:6px 1px;text-align:center;background:#fff;min-width:0}
+  .gprev .gc b{display:block;font-size:10.5px;font-weight:700;color:var(--ink4);letter-spacing:-.03em}
+  .gprev .gc span{display:block;font-size:10.5px;color:var(--ink4);font-variant-numeric:tabular-nums;margin-top:2px}
+  .gprev .gc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--wash)}
+  .gprev .gc.on b{color:var(--ink2)}
+  .gprev .gc.on span{color:var(--ink);font-weight:700}
+  .gprev-note{font-size:10.5px;color:var(--ink3);margin:6px 0 0;word-break:keep-all;line-height:1.55}
+  .gprev-note b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .calc{margin-top:11px;border-top:1px solid var(--line);padding-top:8px}
+  .calc summary{cursor:pointer;font-size:10.5px;color:var(--ink4);list-style:none}
+  .calc summary::-webkit-details-marker{display:none}
+  .calc summary:before{content:"＋ ";color:var(--ink4)}
+  .calc[open] summary:before{content:"－ "}
+  .calc .formula{margin-top:7px}
 
   /* ── impossible ── */
   .impcard{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:#fff;margin-top:12px}
@@ -376,6 +418,11 @@
         <div class="chips" id="chips" role="radiogroup" aria-label="목표 달성 기간"></div>
       </div>
 
+      <div class="field">
+        <div class="flabel"><span>계절학기 활용</span><span class="opt" id="seaCapHint">2회 · 최대 12학점</span></div>
+        <div class="chips seg" id="seaChips" role="radiogroup" aria-label="계절학기 활용 횟수"></div>
+      </div>
+
       <div>
         <p class="formmsg" id="formMsg"></p>
         <button type="button" class="primary" id="btnCalc" style="margin-top:0">경우의 수 계산하기</button>
@@ -398,7 +445,7 @@
     <section class="sumcard" id="sumCard">
       <p class="sumline" id="sumLine"></p>
       <p class="summeta" id="sumMeta"></p>
-      <p class="sumlegend" id="sumLegend">카드의 <b>필요 평균</b>은 새로 듣는 과목의 평균, <b>도달 최대</b>는 전체 누적 평점의 상한이에요.</p>
+      <p class="sumlegend" id="sumLegend"><b>남은 과목 평균</b>은 앞으로 들을 과목에서 받아야 할 평균, <b>전부 A+ 시 최종</b>은 모두 A+ 받았을 때 내 최종 평점이에요.</p>
       <p class="sumnote" id="sumNote" hidden></p>
     </section>
 
@@ -423,7 +470,7 @@
 var FIX = {
   termCap: 18,        // 학기당 최대 이수 학점
   seasonCap: 6,       // 계절학기 1회 최대
-  seasonMax: 2,       // 계절학기 최대 횟수
+  seasonMax: 4,       // 계절학기 최대 횟수 (4회 이상)
   retakeCap: 4.0,     // 재수강 성적 상한 (A0)
   newMax: 4.5,        // 신규 과목 상한 (A+)
   dropGrade: 2.0,     // (과목 미입력 시) 포기 대상 과목 기존 평점 가정 (C0)
@@ -469,12 +516,29 @@ var SAMPLE_TRANSCRIPT = [
   "평점평균 2.59 · 취득학점 38"
 ].join("\n");
 
+/* 목표 달성 기간: 추가학기 수(0~4+)만 담당. 계절학기 횟수는 별도 칩(#seaChips)이 담당한다.
+   → "추가 +2학기 · 계절 0회"부터 "추가 +4학기 이상 · 계절 4회"까지 25가지 조합을 그대로 고를 수 있다. */
 var PERIODS = [
-  { key:"regular", b:"정규 학기 내", s:"제때 졸업", seasons:0, extra:0 },
-  { key:"season",  b:"계절학기까지 활용", s:"겨울·여름 2회", seasons:2, extra:0 },
-  { key:"extra",   b:"추가학기 가능", s:"+1~2학기", seasons:2, extra:2 },
-  { key:"flex",    b:"기간 무관", s:"휴학 포함", seasons:2, extra:4 }
+  { key:"add0", b:"정규 학기 내",     s:"추가 0학기 · 제때 졸업", extra:0 },
+  { key:"add1", b:"추가 +1학기",      s:"추가 18학점",             extra:1 },
+  { key:"add2", b:"추가 +2학기",      s:"추가 36학점",             extra:2 },
+  { key:"add3", b:"추가 +3학기",      s:"추가 54학점",             extra:3 },
+  { key:"add4", b:"추가 +4학기 이상", s:"추가 72학점 · 휴학 포함", extra:4, unbounded:true }
 ];
+/* 계절학기 활용 횟수: 0(안 함) · 1회 6 · 2회 12 · 3회 18 · 4회 이상 24학점 */
+var SEASONS = [
+  { n:0, b:"안 함",    s:"0학점" },
+  { n:1, b:"1회",      s:"6학점" },
+  { n:2, b:"2회",      s:"12학점" },
+  { n:3, b:"3회",      s:"18학점" },
+  { n:4, b:"4회 이상", s:"24학점" }
+];
+function seaLabel(n){ return n ? "계절 " + n + "회" : "계절 안 함"; }
+function calcKey(pkey, sea){ return pkey + "|" + sea; }
+function periodLabel(p, sea){ return p.b + " · " + seaLabel(sea); }
+function periodCap(p, sea, semLeft){
+  return semLeft*FIX.termCap + Math.min(sea, FIX.seasonMax)*FIX.seasonCap + p.extra*FIX.termCap;
+}
 var LEVEL_NAME = { 1:"성적만", 2:"포기·재수강", 3:"계절학기", 4:"추가학기" };
 var LEVEL_WHAT = {
   1: "추가 조치 없이 새 과목 성적만으로",
@@ -483,7 +547,7 @@ var LEVEL_WHAT = {
   4: "추가학기(초과 학점)까지"
 };
 
-var state = { track: DEFAULTS.track, target: DEFAULTS.target, period: "regular", form: null, res: null, courses: [], cid: 1 };
+var state = { track: DEFAULTS.track, target: DEFAULTS.target, period: "add0", seasons: 2, form: null, res: null, courses: [], cid: 1 };
 
 var $ = function(id){ return document.getElementById(id); };
 var fmt2 = function(x){ return (Math.round(x*100)/100).toFixed(2); };
@@ -517,15 +581,15 @@ function tagOf(a, level){
   return { cls:"easy", txt:"쉬움" };
 }
 
-/* 예상 졸업: 정규학기 18학점 + 계절 6학점씩 채워 나감 */
-function gradTermFor(f, p, N){
+/* 예상 졸업: 정규학기 18학점 + 계절 6학점씩(고른 횟수만큼) 채워 나감 */
+function gradTermFor(f, p, sea, N){
   var need = N, t = f.term, seasons = 0, guard = 0;
   if (need <= 0) return t;
-  while (guard++ < 40){
-    if (t > 8 && (t - 8) > p.extra) return null;
+  while (guard++ < 80){
+    if (!p.unbounded && t > 8 && (t - 8) > p.extra) return null;
     need -= FIX.termCap;
     if (need <= 0) return t;
-    if (p.seasons && seasons < p.seasons){
+    if (sea > 0 && seasons < sea){
       need -= FIX.seasonCap; seasons++;
       if (need <= 0) return t;
     }
@@ -583,15 +647,15 @@ function variantsFor(f, p, ctx){
 
   if (hasCourses){
     var drops = optionSets(f.courses, Math.min(f.drop, ctx.C0), null, false);
-    var seaCap = Math.min(FIX.seasonMax * FIX.seasonCap, ctx.C0);
+    var seaCap = Math.min(ctx.sea * FIX.seasonCap, ctx.C0);
     drops.forEach(function(d){
       var dids = d.set.map(function(c){ return c.id; });
       var regs = optionSets(f.courses, Math.min(f.retake, ctx.C0), dids, true);
       regs.forEach(function(rr){
         var used = dids.concat(rr.set.map(function(c){ return c.id; }));
-        /* 계절 재수강은 계절학기 개설(계절 O) 과목에서만 고른다 */
-        var seas = p.seasons ? optionSets(f.courses, seaCap, used, true, true)
-                             : [{ sum:0, set:[], score:0 }];
+        /* 계절 재수강은 계절학기 개설(계절 O) 과목에서만, 스위치를 켰을 때만 고른다 */
+        var seas = ctx.sea ? optionSets(f.courses, seaCap, used, true, true)
+                           : [{ sum:0, set:[], score:0 }];
         seas.forEach(function(rs){
           Es.forEach(function(E){
             out.push({
@@ -607,7 +671,7 @@ function variantsFor(f, p, ctx){
   } else {
     var Ds = spread(f.drop);
     var Rrs = spread(Math.min(f.retake, Math.max(0, ctx.C0)));
-    var Rss = p.seasons ? (f.retake > 0 ? [0, 6, 12] : [0]) : [0];
+    var Rss = ctx.sea ? (f.retake > 0 ? [0, 6, 12, 18, 24].filter(function(v){ return v <= ctx.sea * FIX.seasonCap; }) : [0]) : [0];
     Ds.forEach(function(D){
       Rrs.forEach(function(Rr){
         Rss.forEach(function(Rs){
@@ -652,7 +716,7 @@ function evalRoute(ctx, p, v, clip){
   var max = (sRemoved + R*FIX.retakeCap + N*FIX.newMax) / cFinal; // 도달 가능 상한
 
   var level = levelOf(D, Rr, Rs, E);
-  var gt = gradTermFor(ctx.f, p, Nwant);
+  var gt = gradTermFor(ctx.f, p, ctx.sea, Nwant);
   var fits = (Nwant + R <= ctx.cap + 1e-9);
   var ok = fits && (R <= ctx.C0 + 1e-9) &&
            (a <= 4.5 + 1e-9) && (max >= ctx.T - 1e-9) && (gt !== null);
@@ -680,32 +744,35 @@ function analyze(f, T){
   var out = { T:T, f:f, C0:C0, S0:S0, remain:remain, semLeft:semLeft, per:{} };
 
   PERIODS.forEach(function(p){
-    var cap = semLeft*FIX.termCap + (p.seasons ? FIX.seasonMax*FIX.seasonCap : 0) + p.extra*FIX.termCap;
-    var ctx = { T:T, C0:C0, S0:S0, remain:remain, cap:cap, f:f };
-    var variants = variantsFor(f, p, ctx);
-    var routes = [], fullMax = -Infinity, seen = {};
+    SEASONS.forEach(function(sn){
+      var sea = sn.n;
+      var cap = periodCap(p, sea, semLeft);
+      var ctx = { T:T, C0:C0, S0:S0, remain:remain, cap:cap, f:f, sea:sea };
+      var variants = variantsFor(f, p, ctx);
+      var routes = [], fullMax = -Infinity, seen = {};
 
-    variants.forEach(function(v){
-      var r = evalRoute(ctx, p, v, false);
-      if (r && r.fits && r.gradAbs !== null && r.max > fullMax) fullMax = r.max;
-      if (!r || !r.ok) return;
-      var key = [r.D, r.Rr, r.Rs, r.E].join("|");
-      var prev = seen[key];
-      if (prev){
-        if (r.a < prev.a - 1e-9){ routes[routes.indexOf(prev)] = r; seen[key] = r; }
-        return;
-      }
-      seen[key] = r; routes.push(r);
-    });
+      variants.forEach(function(v){
+        var r = evalRoute(ctx, p, v, false);
+        if (r && r.fits && r.gradAbs !== null && r.max > fullMax) fullMax = r.max;
+        if (!r || !r.ok) return;
+        var key = [r.D, r.Rr, r.Rs, r.E].join("|");
+        var prev = seen[key];
+        if (prev){
+          if (r.a < prev.a - 1e-9){ routes[routes.indexOf(prev)] = r; seen[key] = r; }
+          return;
+        }
+        seen[key] = r; routes.push(r);
+      });
 
-    /* 기간 안에서 졸업까지 마칠 수 있는 조합이 없으면, 들을 수 있는 학점을 전부 A+로 채우는 단순 상한 */
-    var boundMode = fullMax > -Infinity ? "full" : "simple";
-    var bound = boundMode === "full" ? fullMax : (S0 + cap*FIX.newMax) / (C0 + cap);
-    routes.sort(function(x,y){
-      return (x.level - y.level) || (x.a - y.a) || (x.gradAbs - y.gradAbs) || (x.N - y.N) || (x.D - y.D);
+      /* 기간 안에서 졸업까지 마칠 수 있는 조합이 없으면, 들을 수 있는 학점을 전부 A+로 채우는 단순 상한 */
+      var boundMode = fullMax > -Infinity ? "full" : "simple";
+      var bound = boundMode === "full" ? fullMax : (S0 + cap*FIX.newMax) / (C0 + cap);
+      routes.sort(function(x,y){
+        return (x.level - y.level) || (x.a - y.a) || (x.gradAbs - y.gradAbs) || (x.N - y.N) || (x.D - y.D);
+      });
+      out.per[calcKey(p.key, sea)] = { p:p, sea:sea, cap:cap, semLeft:semLeft, routes:routes,
+                                       total:routes.length, bound:bound, boundMode:boundMode };
     });
-    out.per[p.key] = { p:p, cap:cap, semLeft:semLeft, routes:routes, total:routes.length,
-                       bound:bound, boundMode:boundMode };
   });
   return out;
 }
@@ -797,10 +864,33 @@ function renderTrackNote(){
 }
 function renderChips(){
   var host = $("chips");
-  host.innerHTML = PERIODS.map(function(p){
-    return '<button type="button" class="chip" role="radio" aria-checked="' + (p.key === state.period) + '" data-p="' + p.key + '">' +
+  host.innerHTML = PERIODS.map(function(p, i){
+    return '<button type="button" class="chip' + (i === PERIODS.length - 1 ? " wide" : "") +
+      '" role="radio" aria-checked="' + (p.key === state.period) + '" data-p="' + p.key + '">' +
       "<b>" + p.b + "</b><span>" + p.s + "</span></button>";
   }).join("");
+}
+function renderSeaChips(){
+  var host = $("seaChips");
+  if (!host) return;
+  host.innerHTML = SEASONS.map(function(s){
+    return '<button type="button" class="chip" role="radio" aria-checked="' + (s.n === state.seasons) + '" data-n="' + s.n + '">' +
+      "<b>" + s.b + "</b><span>" + s.s + "</span></button>";
+  }).join("");
+  syncSeaChips();
+}
+function syncSeaChips(){
+  var host = $("seaChips");
+  if (host){
+    var btns = host.children;
+    for (var i=0;i<btns.length;i++){
+      btns[i].setAttribute("aria-checked", Number(btns[i].getAttribute("data-n")) === state.seasons ? "true" : "false");
+    }
+  }
+  var hint = $("seaCapHint");
+  if (hint) hint.textContent = state.seasons
+    ? state.seasons + (state.seasons >= FIX.seasonMax ? "회 이상" : "회") + " · 최대 " + (Math.min(state.seasons, FIX.seasonMax)*FIX.seasonCap) + "학점"
+    : "안 함 · 계절 학점 없음";
 }
 function syncChips(){
   var btns = $("chips").children;
@@ -1901,11 +1991,11 @@ function renderResult(){
   var res = analyze(f, T);
   state.res = res;
 
-  var cur = PERIODS.filter(function(p){ return p.key === state.period; })[0];
-  var period = res.per[cur.key];
+  var cur = PERIODS.filter(function(p){ return p.key === state.period; })[0] || PERIODS[0];
+  var period = res.per[calcKey(cur.key, state.seasons)];
   var shown = pickRoutes(period.routes);
 
-  $("rbarPeriod").textContent = cur.b + " · 목표 " + fmt2(T);
+  $("rbarPeriod").textContent = periodLabel(cur, period.sea) + " · 목표 " + fmt2(T);
   if (period.total > 0){
     $("sumLine").innerHTML = "목표 <span class='n'>" + fmt2(T) + "</span>까지 가능한 루트 <span class='n'>" +
       period.total + "</span>개 <small>(최대 " + FIX.showMax + "개 표시)</small>";
@@ -1913,24 +2003,27 @@ function renderResult(){
     $("sumLine").innerHTML = "목표 <span class='n'>" + fmt2(T) + "</span>까지 · 이 기간에는 가능한 루트가 없어요";
   }
   var meta = "가장 간단한 방법부터 차례로 · 현재 <b>" + fmt2(f.gpa) + "</b> (" + f.credits +
-    "학점) → 남은 " + res.remain + "학점 · " + cur.b + " 기준";
+    "학점) → 남은 " + res.remain + "학점 · <b>" + periodLabel(cur, period.sea) + "</b> 기준 · 이 기간 최대 " + period.cap + "학점";
   if (f.courses && f.courses.length){
     var csum = f.courses.reduce(function(t, c){ return t + c.credits; }, 0);
     meta += " · C+ 이하 <b>" + f.courses.length + "</b>과목(" + csum + "학점) 반영";
     var seasum = f.courses.filter(function(c){ return c.seasonal === true; })
       .reduce(function(t, c){ return t + c.credits; }, 0);
-    meta += " · 계절 O <b>" + seasum + "</b>학점";
+    meta += " · 계절 O <b>" + seasum + "</b>학점" + (period.sea ? "" : " <span class='off'>(계절 안 함이라 미반영)</span>");
   }
   $("sumMeta").innerHTML = meta;
 
   var hasPlan = !!(f.courses && f.courses.length);
   var seasonalN = hasPlan ? f.courses.filter(function(c){ return c.seasonal === true; }).length : 0;
+  var legendHead = "<b>남은 과목 평균</b>은 앞으로 들을 과목에서 받아야 할 평균, <b>전부 A+ 시 최종</b>은 그 과목을 모두 A+로 받았을 때 내 최종 평점이에요.";
   $("sumLegend").innerHTML = hasPlan
-    ? "카드의 <b>필요 평균</b>은 새로 듣는 과목의 평균, <b>도달 최대</b>는 전체 누적 평점의 상한이에요. 포기·재수강 과목은 입력한 목록에서 등급이 낮은 순서로 골랐고, " +
-      (seasonalN
-        ? "계절 재수강은 <b>계절 O</b>로 켠 " + seasonalN + "과목에서만 골랐어요."
-        : "계절 O로 켠 과목이 없어 계절 재수강 없이 계산했어요.")
-    : "카드의 <b>필요 평균</b>은 새로 듣는 과목의 평균, <b>도달 최대</b>는 전체 누적 평점의 상한이에요.";
+    ? legendHead + " 포기·재수강 과목은 입력한 목록에서 등급이 낮은 순서로 골랐고, " +
+      (!period.sea
+        ? "<b>계절학기 활용</b>을 <b>안 함</b>으로 두어 계절 재수강 없이 계산했어요."
+        : seasonalN
+          ? "계절 재수강은 <b>계절 O</b>로 켠 " + seasonalN + "과목에서만 골랐어요."
+          : "계절 O로 켠 과목이 없어 계절 재수강 없이 계산했어요.")
+    : legendHead;
 
   var notes = [];
   if (f.gpa >= T - 1e-9 && period.total > 0){
@@ -1938,10 +2031,10 @@ function renderResult(){
   } else if (res.remain <= 0){
     notes.push("졸업 학점은 이미 채운 상태로 계산했어요. 초과 학점으로 평점을 올리는 루트만 나와요.");
   } else if (f.retake === 0 && f.drop === 0 && period.total > 0){
-    notes.push("재수강 한도와 학점포기가 0이라 계절 재수강·새 과목 성적만으로 계산했어요.");
+    notes.push("재수강 한도와 학점포기가 0이라 " + (period.sea ? "계절 재수강·새 " : "새 ") + "과목 성적만으로 계산했어요.");
   }
   if (shown.length && shown[0].a >= 4.2 - 1e-9){
-    notes.push("가장 간단한 루트도 새 과목 평균 " + fmt2(shown[0].a) + "점이 필요해요. 부담을 낮추려면 아래 계절학기·추가학기 루트를 함께 보세요.");
+    notes.push("가장 간단한 루트도 남은 과목 평균 " + fmt2(shown[0].a) + "점이 필요해요. 부담을 낮추려면 아래 계절학기·추가학기 루트를 함께 보세요.");
   }
   $("sumNote").hidden = notes.length === 0;
   $("sumNote").textContent = notes.join(" ");
@@ -1957,7 +2050,7 @@ function renderResult(){
     imp.innerHTML = "";
     $("routes").innerHTML = shown.map(function(r, i){ return routeHTML(r, i, res); }).join("");
   }
-  $("assumeBody").innerHTML = assumeHTML(f);
+  $("assumeBody").innerHTML = assumeHTML(f, period.sea);
   buildRouteEvents(f);
 }
 
@@ -1965,47 +2058,61 @@ function impossibleHTML(cur, period, res){
   var T = res.T;
   var bound = period.bound;
   var gap = Math.max(0, T - bound);
-  var html = '<p class="imp-k">' + cur.b + " 기준</p>";
+  var html = '<p class="imp-k">' + periodLabel(cur, period.sea) + " 기준</p>";
   if (period.boundMode === "full"){
     html += '<p class="imp-big">이 기간에는 최대 <b>' + fmt2(bound) + "</b>까지 도달 가능해요</p>";
     html += '<p class="imp-sub">' +
       (gap > 0.004 ? "목표까지 " + fmt2(gap) + "점 모자라요. " : "") +
       shortReason(period, res, bound, "full") +
-      ". 학점포기·재수강을 총동원하고 새 과목을 전부 A+로 받는다고 가정한 상한이에요.</p>";
+      ". 학점포기·재수강을 총동원하고 남은 과목을 전부 A+로 받는다고 가정한 상한이에요.</p>";
   } else {
     html += '<p class="imp-big">이 기간에 들을 수 있는 학점을 다 A+로 받아도 최대 <b>' + fmt2(bound) + "</b>예요</p>";
     html += '<p class="imp-sub">' + shortReason(period, res, bound, "simple") + ".</p>";
   }
-  html += '<p class="imp-fine">학기당 18학점 · 계절학기 1회 6학점(최대 2회) 기준으로 계산했어요.</p>';
+  html += '<p class="imp-fine">학기당 18학점 · 추가학기 1회 18학점 · ' +
+    (period.sea ? "계절학기 " + period.sea + "회(최대 " + (period.sea*FIX.seasonCap) + "학점) 포함" : "계절학기 안 함") + " 기준으로 계산했어요.</p>";
 
-  /* 더 넓은 기간 제안 */
-  var order = PERIODS.map(function(p){ return p.key; });
-  var from = order.indexOf(cur.key);
-  var next = null;
-  for (var i=from+1;i<order.length;i++){
-    var cand = res.per[order[i]];
-    if (cand.routes.length){ next = cand; break; }
+  /* 다음 단계 제안: +1학기 → +2학기 → +3학기 → +4학기 이상, 또는 계절학기 횟수 늘리기 */
+  var from = PERIODS.indexOf(cur);
+  var cands = [];
+  for (var i=from+1;i<PERIODS.length;i++) cands.push({ p:PERIODS[i], sea:period.sea });
+  for (var n=period.sea+1;n<=FIX.seasonMax;n++) cands.push({ p:cur, sea:n });
+  for (var j=from+1;j<PERIODS.length;j++){
+    for (var n2=Math.max(1, period.sea+1);n2<=FIX.seasonMax;n2++) cands.push({ p:PERIODS[j], sea:n2 });
   }
+  var next = null;
+  cands.forEach(function(c){
+    if (next) return;
+    var q = res.per[calcKey(c.p.key, c.sea)];
+    if (q && q.routes.length) next = { p:c.p, sea:c.sea, q:q };
+  });
   if (!next){
-    for (var j=0;j<order.length;j++){
-      var c2 = res.per[order[j]];
-      if (c2.routes.length){ next = c2; break; }
-    }
+    PERIODS.forEach(function(p){
+      SEASONS.forEach(function(sn){
+        if (next) return;
+        var q = res.per[calcKey(p.key, sn.n)];
+        if (q && q.routes.length) next = { p:p, sea:sn.n, q:q };
+      });
+    });
   }
 
   if (next){
-    var r = next.routes[0];
+    var r = next.q.routes[0];
+    var nextLbl = periodLabel(next.p, next.sea);
     html += '<div class="imp-next">' +
-      '<p class="imp-next-k">' + next.p.b + "(" + next.p.s + ")까지 넓히면</p>" +
-      '<p class="imp-next-t">루트 <b>' + next.total + "</b>개 · “" + comboText(r) + "”" +
-        '<span class="sub">필요 평균 ' + needTxt(r.a) + "점 · 도달 최대 " + fmt2(r.max) + "점 · 예상 졸업 " + r.gradLabelTxt + "</span></p>" +
-      '<button type="button" class="ghost-btn" data-goto="' + next.p.key + '">' + next.p.b + ' 기준으로 다시 계산</button>' +
+      '<p class="imp-next-k">' + nextLbl + "까지 넓히면</p>" +
+      '<p class="imp-next-t">루트 <b>' + next.q.total + "</b>개 · “" + comboText(r) + "”" +
+        '<span class="sub">남은 과목 평균 ' + needTxt(r.a) + "점 · 전부 A+ 시 최종 " + fmt2(r.max) + "점 · 예상 졸업 " + r.gradLabelTxt + "</span></p>" +
+      '<button type="button" class="ghost-btn" data-goto="' + next.p.key + '" data-sea="' + (next.sea ? "1" : "0") + '">' +
+        (next.sea === period.sea ? next.p.b + " 기준으로 다시 계산" : nextLbl + " 기준으로 다시 계산") + "</button>" +
       "</div>";
   } else {
     var allBest = 0;
-    PERIODS.forEach(function(p){ var q = res.per[p.key]; if (q.bound > allBest) allBest = q.bound; });
+    PERIODS.forEach(function(p){
+      [true, false].forEach(function(sea){ var q = res.per[calcKey(p.key, sea)]; if (q.bound > allBest) allBest = q.bound; });
+    });
     html += '<div class="imp-next">' +
-      '<p class="imp-next-k">기간을 아무리 넓혀도</p>' +
+      '<p class="imp-next-k">기간을 아무리 넓히고 계절학기까지 켜도</p>' +
       '<p class="imp-next-t">최대 <b>' + fmt2(allBest) + "</b>점이라 목표 " + fmt2(T) + "에는 닿지 않아요" +
         '<span class="sub">목표를 낮추거나, 재수강·포기 한도를 늘리거나, 추가학기를 더 쓰는 방법을 확인해 보세요.</span></p>' +
       "</div>";
@@ -2013,21 +2120,47 @@ function impossibleHTML(cur, period, res){
   return html;
 }
 
+var GRADE_ROWS = [["A+",4.5],["A0",4.0],["B+",3.5],["B0",3.0],["C+",2.5],["C0",2.0]];
+
+/* 그 등급으로 재수강·남은 과목을 모두 받았을 때의 최종 평점 (재수강은 A0 상한) */
+function gpaAtGrade(r, res, g){
+  var rg = Math.min(g, FIX.retakeCap);
+  return (r.sRemoved + r.R*rg + r.N*g) / r.cFinal;
+}
+/* 학점포기만 반영했을 때의 누적 평점과 변동폭 */
+function dropDelta(r, res){
+  if (!r.D) return null;
+  var after = (res.S0 - r.dropScore) / Math.max(1e-9, res.C0 - r.D);
+  return { before: res.f.gpa, after: after, delta: after - res.f.gpa };
+}
+function deltaTxt(dd){
+  var sign = dd.delta >= 0 ? "+" : "−";
+  return '<b>' + fmt2(dd.before) + ' → ' + fmt2(dd.after) + '</b> <b class="' +
+    (dd.delta >= 0 ? "up" : "down") + '">(' + sign + fmt2(Math.abs(dd.delta)) + ')</b>';
+}
+function totalCreditTxt(r, res){
+  var base = Math.max(res.f.gradReq, res.C0);
+  if (r.E) return "졸업 " + base + "학점 + 추가 <b>" + r.E + "</b>학점 = 총 <b>" + r.cFinal + "학점</b> 이수";
+  return "총 <b>" + r.cFinal + "학점</b> 이수";
+}
+
 function routeHTML(r, idx, res){
   var top = idx === 0 ? " top" : "";
   var lvlTxt = (idx === 0 ? "가장 간단 · " : "") + r.level + "단계 · " + LEVEL_NAME[r.level];
   var needB = r.a <= 0.0001 ? "이미 달성" : fmt2(r.a);
+  var dd = dropDelta(r, res);
   return '<li class="route' + top + '">' +
     '<button type="button" class="rhead" aria-expanded="false">' +
       '<span class="rk">' + (idx + 1) + "</span>" +
       '<span class="rmain">' +
         '<span class="rcombo">' + comboText(r) + "</span>" +
         planLineHTML(r) +
+        (dd ? '<span class="rdelta">학점포기만 반영 ' + deltaTxt(dd) + "</span>" : "") +
         '<span class="rmeta"><span class="tag ' + r.tag.cls + '">' + r.tag.txt + "</span>" +
           '<span class="rlvl">' + lvlTxt + "</span></span>" +
         '<span class="rstats">' +
-          "<div><b>" + needB + "</b><span>필요 평균</span></div>" +
-          "<div><b>" + fmt2(r.max) + "</b><span>도달 최대</span></div>" +
+          "<div><b>" + needB + "</b><span>남은 과목 평균</span></div>" +
+          "<div><b>" + fmt2(r.max) + "</b><span>전부 A+ 시 최종</span></div>" +
           "<div><b>" + r.gradLabelTxt + "</b><span>예상 졸업</span></div>" +
         "</span>" +
       "</span>" +
@@ -2039,78 +2172,93 @@ function routeHTML(r, idx, res){
 
 function detailHTML(r, res){
   var f = res.f;
-  var rows = [];
+  var needT = r.a <= 0.0001;
+  var aNum = Math.max(0, r.a);
+  var dd = dropDelta(r, res);
+  var cells = GRADE_ROWS.map(function(g){
+    var v = gpaAtGrade(r, res, g[1]);
+    var on = v >= res.T - 1e-9;
+    return '<div class="gc' + (on ? " on" : "") + '"><b>' + g[0] + '</b><span>' + fmt2(v) + "</span></div>";
+  }).join("");
+  var minG = null;
+  GRADE_ROWS.forEach(function(g){
+    if (gpaAtGrade(r, res, g[1]) >= res.T - 1e-9) minG = g[0];
+  });
 
+  var rows = [];
   if (r.hasPlan){
     if ((r.dropSet || []).length){
-      rows.push(["포기 과목", setNames(r.dropSet).join(" + ") +
-        " → 산출학점 −<b>" + r.D + "</b> · 총점 −<b>" + fmt1(r.dropScore) + "</b>"]);
+      rows.push(["포기 과목", setNames(r.dropSet).join(" + ") + " → 산출학점 −<b>" + r.D + "</b>"]);
     } else if (r.D){
-      rows.push(["학점포기", "<b>" + r.D + "학점</b> → 산출 학점 −" + r.D + " · 총점 −" + fmt1(r.dropScore)]);
+      rows.push(["학점포기", "<b>" + r.D + "학점</b>"]);
     }
     if ((r.regSet || []).length){
-      rows.push(["재수강(정규)", setNames(r.regSet).join(" + ") +
-        " → 기존 점수 빼고 A0로 다시 반영 (총점 −" + fmt1(r.regScore) + " → +" + fmt1(FIX.retakeCap * r.Rr) + ")"]);
+      rows.push(["재수강(정규)", setNames(r.regSet).join(" + ") + " → A0(4.0)로 다시 반영"]);
     } else if (r.Rr){
-      rows.push(["정규 재수강", "<b>" + r.Rr + "학점</b> → 기존 점수 −" + fmt1(r.regScore) + " · 다시 " + fmt1(FIX.retakeCap*r.Rr) + "점 (상한 A0)"]);
+      rows.push(["정규 재수강", "<b>" + r.Rr + "학점</b> → A0(4.0)로 다시 반영"]);
     }
     if ((r.seaSet || []).length){
-      rows.push(["재수강(계절)", setNames(r.seaSet).join(" + ") + " → 재수강 한도 밖에서 반영"]);
+      rows.push(["재수강(계절)", setNames(r.seaSet).join(" + ") + " → 재수강 한도 밖"]);
     } else if (r.Rs){
-      rows.push(["계절 재수강", "<b>" + r.Rs + "학점</b> → 재수강 한도 밖에서 반영"]);
+      rows.push(["계절 재수강", "<b>" + r.Rs + "학점</b> → 재수강 한도 밖"]);
     }
   } else {
-    rows.push(["학점포기", r.D
-      ? "<b>" + r.D + "학점</b> → 산출 학점 −" + r.D + " · 총점 −" + fmt1(FIX.dropGrade*r.D) + " (기존 C0 가정)"
-      : "없음"]);
-    rows.push(["정규 재수강", r.Rr
-      ? "<b>" + r.Rr + "학점</b> → 기존 점수 −" + fmt1(FIX.oldGrade*r.Rr) + " · 다시 " + fmt1(FIX.retakeCap*r.Rr) + "점 (상한 A0)"
-      : "없음"]);
-    rows.push(["계절 재수강", r.Rs
-      ? "<b>" + r.Rs + "학점</b> → 재수강 한도 밖에서 반영"
-      : "없음"]);
+    rows.push(["학점포기", r.D ? "<b>" + r.D + "학점</b> (기존 C0 가정)" : "없음"]);
+    rows.push(["정규 재수강", r.Rr ? "<b>" + r.Rr + "학점</b> → A0(4.0)로 다시 반영" : "없음"]);
+    rows.push(["계절 재수강", r.Rs ? "<b>" + r.Rs + "학점</b> → 재수강 한도 밖" : "없음"]);
   }
-  if (r.E) rows.push(["초과 학점", "<b>" + r.E + "학점</b> → 졸업학점을 채운 뒤 추가로 수강"]);
-  rows.push(["채울 신규 학점", "<b>" + r.N + "학점</b> · 여기서 평균 <b>" + needTxt(r.a) + "점</b> 필요"]);
-  rows.push(["최종 산출학점", "<b>" + r.cFinal + "학점</b> (" + res.C0 + " − " + r.D + " + " + r.N + ") · 필요 총점 " + fmt1(res.T*r.cFinal) + "점"]);
+  if (r.E) rows.push(["추가 학점", "<b>" + r.E + "학점</b> → 졸업학점을 채운 뒤 더 듣기"]);
+  rows.push(["남은 과목", "<b>" + r.N + "학점</b> · 여기서 평균 <b>" + (needT ? "0.00" : fmt2(r.a)) + "점</b> 필요"]);
   rows.push(["예상 졸업", r.gradLabelTxt + (r.late ? " · 정규 8학기보다 " + r.late + "학기 늦음" : " · 정규 8학기")]);
 
-  var formula = "필요 평균 = (목표 " + fmt2(res.T) + " × " + r.cFinal + " − " + fmt1(r.sRemoved) +
-    " − 재수강 " + r.R + " × 4.0) ÷ 신규 " + r.N + " = " + needTxt(r.a) + "\n" +
-    "도달 최대 = (" + fmt1(r.sRemoved) + " + " + r.R + " × 4.0 + 신규 " + r.N + " × 4.5) ÷ " + r.cFinal + " = " + fmt2(r.max);
+  var formula = "남은 과목 평균 = (목표 " + fmt2(res.T) + " × " + r.cFinal + " − " + fmt1(r.sRemoved) +
+    " − 재수강 " + r.R + " × 4.0) ÷ 남은 " + r.N + "학점 = " + fmt2(aNum) + "\n" +
+    "최종 평점 = (" + fmt1(r.sRemoved) + " + 재수강 " + r.R + " × 4.0 + " + r.N + " × " + fmt2(aNum) + ") ÷ " + r.cFinal + " = " + fmt2(res.T) + "\n" +
+    "최종 산출학점 = 이수 " + res.C0 + " − 포기 " + r.D + " + 남은 " + r.N + " = " + r.cFinal;
 
   var tips = [];
-  if (r.a >= 4.3) tips.push("새 과목에서 평균 " + fmt2(r.a) + "점이 필요해요. 사실상 A0~A+ 위주로 받아야 하는 루트예요.");
-  else if (r.a >= 4.0) tips.push("새 과목 평균 " + fmt2(r.a) + "점 이상 — A0를 기본으로 깔아야 해요.");
-  else if (r.a > 0.0001) tips.push("새 과목 평균 " + fmt2(r.a) + "점이면 목표에 닿아요.");
-  if (r.D){
-    var after = (res.S0 - r.dropScore) / (res.C0 - r.D);
-    tips.push("포기만 반영하면 누적 평점이 " + fmt2(f.gpa) + " → " + fmt2(after) + "가 되고, 빠진 " + r.D + "학점은 다시 채워야 해요.");
-  }
+  if (r.a >= 4.3) tips.push("남은 과목에서 평균 " + fmt2(r.a) + "점이 필요해요. 사실상 A0~A+ 위주로 받아야 하는 루트예요.");
+  else if (r.a >= 4.0) tips.push("남은 과목 평균 " + fmt2(r.a) + "점 이상 — A0를 기본으로 깔아야 해요.");
+  else if (r.a > 0.0001) tips.push("남은 과목 평균 " + fmt2(r.a) + "점이면 목표에 닿아요.");
   if (r.hasPlan) tips.push("포기·재수강 과목은 입력한 C+ 이하 목록에서 등급이 낮은 순서로 골랐어요. 실제 신청 가능 여부는 학사 안내로 확인하세요.");
   if (r.Rr) tips.push("정규 재수강은 남은 한도 " + f.retake + "학점 안에서만 가능하고, 성적 상한은 A0(4.0)이에요.");
   if (r.Rs) tips.push("계절 재수강은 계절 O로 켠 과목에서만, 재수강 한도 밖으로 잡았어요. 계절마다 개설 과목이 달라요.");
-  if (r.E) tips.push("졸업학점을 채운 뒤 듣는 초과 학점이에요. 추가 등록금과 수강 신청 자격을 확인하세요.");
-  if (r.Nwant + r.R >= res.per[state.period].cap - 1) tips.push("학기당 18학점을 거의 꽉 채워야 하는 일정이에요.");
-  if (r.late) tips.push("정규 8학기(" + gradLabel(8 - f.term) + ")보다 " + r.late + "학기 늦어져요.");
+  if (r.E) tips.push("졸업학점을 채운 뒤 듣는 추가 학점이에요. 추가 등록금과 수강 신청 자격을 확인하세요.");
+  if (r.Nwant + r.R >= (res.per[calcKey(state.period, state.seasons)] || { cap: 0 }).cap - 1) tips.push("학기당 18학점을 거의 꽉 채워야 하는 일정이에요.");
 
-  return '<div class="drows">' + rows.map(function(x){
+  return '<div class="rsum">' +
+      '<p class="rsum-k">이 루트대로 하면</p>' +
+      '<p class="rsum-big">최종 평점 <b>' + fmt2(res.T) + '</b> ' + (needT ? "이상 유지" : "달성") + '</p>' +
+      '<p class="rsum-sub">전부 A+면 최대 <b>' + fmt2(r.max) + '</b> · ' + totalCreditTxt(r, res) +
+        ' · 예상 졸업 <b>' + r.gradLabelTxt + '</b></p>' +
+      (dd ? '<p class="rsum-drop">학점포기 ' + r.D + '학점만 반영하면 ' + deltaTxt(dd) +
+        '. <span class="rsum-fine">빠진 학점은 다시 채워야 해요.</span></p>' : '') +
+    '</div>' +
+    '<div class="gprev-wrap">' +
+      '<p class="gprev-k">재수강·남은 과목 성적별 최종 평점 <span>재수강은 A0(4.0) 상한</span></p>' +
+      '<div class="gprev">' + cells + '</div>' +
+      '<p class="gprev-note">' + (minG ? "<b>" + minG + "</b>" + (minG === "A+" ? "만 받아도" : " 이상이면") + " 목표 " + fmt2(res.T) + " 달성" : "A+를 받아도 목표에 닿지 않아요") +
+        ' · 남은 과목 평균 <b>' + (needT ? "0.00" : fmt2(r.a)) + '점</b> 필요</p>' +
+    '</div>' +
+    '<div class="drows">' + rows.map(function(x){
       return '<div class="drow"><span class="dk">' + x[0] + '</span><span class="dv">' + x[1] + "</span></div>";
     }).join("") + "</div>" +
-    '<div class="formula">' + formula + "</div>" +
-    (tips.length ? '<ul class="dtips">' + tips.map(function(t){ return "<li><span>" + t + "</span></li>"; }).join("") + "</ul>" : "");
+    (tips.length ? '<ul class="dtips">' + tips.map(function(t){ return "<li><span>" + t + "</span></li>"; }).join("") + "</ul>" : "") +
+    '<details class="calc"><summary>계산식 보기</summary><div class="formula">' + formula + '</div></details>';
 }
 
-function assumeHTML(f){
+function assumeHTML(f, sea){
   var hasCourses = !!(f && f.courses && f.courses.length);
   var pinch = hasCourses
     ? "포기·재수강 대상은 입력한 C+ 이하 목록에서 등급이 낮은 순서로 골랐고, 필수 과목은 포기에서 뺐어요. 실제 등급·학점으로 총점을 다시 계산했어요."
     : "포기·재수강 대상은 성적 하위 과목(C0 · 2.0)으로 가정했어요. C+ 이하 과목을 넣으면 실제 과목 이름과 등급으로 다시 계산해요.";
   return "<ul>" +
-    "<li><b>필요 평균</b> = (목표 × 최종 산출학점 − 포기·재수강 반영 후 총점 − 재수강 학점 × 4.0) ÷ 신규 학점. 재수강은 A0(4.0)로 받는다고 치고 새 과목에서 필요한 평균이에요.</li>" +
+    "<li><b>남은 과목 평균</b>은 목표를 맞추려면 남은 학점에서 받아야 하는 평균, <b>전부 A+ 시 최종</b>은 남은 학점을 모두 A+로 받았을 때의 최종 평점이에요. 계산식: (목표 × 최종 산출학점 − 반영 후 총점 − 재수강 학점 × 4.0) ÷ 남은 학점.</li>" +
     "<li><b>학점포기</b>한 학점은 산출 학점에서 빠지고 그만큼 다시 채워야 해요. " + pinch + "</li>" +
     "<li><b>재수강</b>은 잔여 한도 안에서 기존 점수를 빼고 다시 반영하며 상한은 A0(4.0). 계절 재수강은 <b>계절 O</b>로 켠 과목에서만, 재수강 한도 밖으로 잡아요.</li>" +
-    "<li><b>기간</b>은 학기당 18학점, 계절학기 1회 6학점·최대 2회, 추가학기 1회 18학점으로 계산했어요. 휴학은 기간만 늘고 평점은 그대로예요.</li>" +
+    "<li><b>기간</b>은 고른 추가학기 수만큼 1회 18학점씩, 학기당 18학점으로 계산했어요. <b>계절학기 활용</b>은 " +
+      (sea ? sea + "회(최대 " + Math.min(sea, FIX.seasonMax)*FIX.seasonCap + "학점)까지 기간 안에 포함" : "안 함 — 계절 학점 없이 계산") +
+      ". 휴학은 기간만 늘고 평점은 그대로예요.</li>" +
     "<li><b>전공필수·교양필수</b>는 성적표에 표시가 없고 학과·캠퍼스(서울·글로벌)마다 달라요. 학점포기가 안 되는 필수 과목은 목록에서 <b>필수</b>로 잠그면 포기 대상에서 빠지고 재수강으로만 반영돼요. 잠그지 않으면 포기 대상으로 잡힐 수 있어요.</li>" +
     "<li>학과·트랙 값은 일반화한 예시라 학교·학번에 따라 달라요. PASS 과목·졸업인증은 넣지 않았으니 실제 개설 과목과 학사 규정은 학교 안내로 확인하세요.</li>" +
   "</ul>";
@@ -2134,7 +2282,9 @@ function buildRouteEvents(f){
     (function(btn){
       btn.addEventListener("click", function(){
         state.period = btn.getAttribute("data-goto");
+        state.seasons = Number(btn.getAttribute("data-sea"));
         syncChips();
+        syncSeaChips();
         renderResult();
         window.scrollTo(0, 0);
       });
@@ -2168,10 +2318,11 @@ function goInput(){
 /* ────────────── 7. 이벤트 ────────────── */
 renderTracks();
 renderChips();
+renderSeaChips();
 renderCourses();
 setTarget(DEFAULTS.target);
 renderTrackNote();
-$("assumeInput").innerHTML = assumeHTML({ courses: [] });
+$("assumeInput").innerHTML = assumeHTML({ courses: [] }, state.seasons);
 
 $("tRange").addEventListener("input", function(e){ setTarget(e.target.value); });
 $("tNum").addEventListener("change", function(e){
@@ -2200,8 +2351,17 @@ $("chips").addEventListener("click", function(e){
   if (!$("paneResult").hidden && state.form) renderResult();
 });
 
+$("seaChips").addEventListener("click", function(e){
+  var b = e.target.closest(".chip");
+  if (!b) return;
+  state.seasons = Number(b.getAttribute("data-n"));
+  syncSeaChips();
+  if (!$("paneResult").hidden && state.form) renderResult();
+});
+
 $("btnSample").addEventListener("click", function(){
   state.track = DEFAULTS.track;
+  state.seasons = 2; syncSeaChips();
   $("inTrack").value = DEFAULTS.track;
   state.courses = []; state.cid = 1; renderCourses();
   $("lowPanel").open = false;
@@ -2218,6 +2378,7 @@ $("btnSample").addEventListener("click", function(){
   ["inGpa","inCred","inGrad","inRetake","inDrop"].forEach(function(id){ $(id).classList.remove("err"); });
 });
 $("btnClear").addEventListener("click", function(){
+  state.seasons = 2; syncSeaChips();
   setTarget(DEFAULTS.target);
   $("inTerm").value = String(DEFAULTS.term);
   $("inGrad").value = DEFAULTS.gradReq;
