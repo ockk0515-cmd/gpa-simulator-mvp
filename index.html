@@ -116,6 +116,9 @@
   .crow .sea.on{border-color:var(--ink);background:#fff;color:var(--ink);font-weight:700}
   .crow .del{border:0;background:none;color:var(--ink4);font-size:12px;cursor:pointer;padding:3px 2px;line-height:1}
   .chint{margin:4px 0 0;font-size:10.5px;color:var(--ink3);line-height:1.65;word-break:keep-all}
+  .reqhint{margin:8px 0 2px;padding:7px 9px;border:1px solid var(--line2);border-left:3px solid var(--ink);border-radius:6px;background:#fbfaf7;color:var(--ink2)}
+  .crow .lock:hover{border-color:var(--ink2);color:var(--ink2)}
+  .reqwarn{margin:6px 0 0;font-size:10.5px;color:var(--ink2);line-height:1.6;word-break:keep-all}
   .chint b{color:var(--ink2);font-weight:700}
 
   /* ── transcript file upload ── */
@@ -312,7 +315,7 @@
         </summary>
         <div class="lowbody">
           <div>
-            <div class="subk">성적표 붙여넣기<span>과목명 · 학점 · 등급이 탭이나 공백으로 나뉜 줄을 그대로 붙여넣으세요. 줄에 `계절`이 있으면 계절 개설로 읽어요</span></div>
+            <div class="subk">성적표 붙여넣기<span>과목명 · 학점 · 등급이 탭이나 공백으로 나뉜 줄을 그대로 붙여넣으세요. 줄에 `계절`이 있으면 계절 개설로 읽어요 · 전공필수·교양필수는 성적표에 없어요</span></div>
             <div class="upzone" id="upZone">
               <div class="uprow">
                 <button type="button" class="upbtn" id="btnPickFile"><span class="upico">↑</span> 성적표 파일·사진 올리기</button>
@@ -357,7 +360,9 @@
               <button type="button" class="act ghost" id="btnAddCourse">이 과목 추가</button>
             </div>
             <p class="chint">계절학기에 열리는 과목만 <b>계절 O</b>를 켜 주세요. <b>계절 X</b> 과목은 계절 재수강 후보에서 빠져요.</p>
+            <p class="chint reqhint"><b>필수 잠금</b> — 전공필수·교양필수는 <b>성적표에 표시가 없고</b> 학과·캠퍼스마다 달라요. 학점포기가 안 되는 필수 과목은 아래 목록의 <b>포기가능</b> 배지를 눌러 <b>필수</b>로 잠가 주세요. 필수로 잠근 과목은 포기 대상에서 빠지고 재수강으로만 반영돼요.</p>
             <ul class="clist" id="courseList"></ul>
+            <p class="chint reqwarn" id="reqWarn" hidden>필수로 잠근 과목이 아직 없어요. 전공필수·교양필수는 성적표에 표시가 없으니, 포기가 안 되는 과목은 <b>포기가능</b>을 눌러 <b>필수</b>로 바꿔 주세요.</p>
           </div>
         </div>
       </details>
@@ -858,18 +863,56 @@ function showMsg(msg){
 /* ────────────── 4. C+ 이하 과목 · 성적표 파서 ────────────── */
 function normGrade(t){
   var s = String(t || "").toUpperCase().replace(/[^A-Z0-9+]/g, "");
-  s = s.replace(/O/g, "0");   /* 사진 인식에서 C0 → CO로 자주 읽혀 보정 */
-  if (s === "A") return "A0";
-  if (s === "B") return "B0";
-  if (s === "C") return "C0";
-  if (s === "D") return "D0";
+  if (!s) return "";
+  if (s === "PASS" || s === "P") return "P";
+  if (s === "NP") return "NP";
+  /* 사진·스캔에서 자주 틀리는 두 번째 글자 보정: C0→CO, B0→BO, C+→CS·CT 등 */
+  var m = /^([ABCDF])([A-Z0-9+])?$/.exec(s);
+  if (m){
+    var base = m[1], tail = m[2] || "";
+    if (!tail) return base === "F" ? "F" : base + "0";
+    if (tail === "+") return base + "+";
+    if ("0OQDR8".indexOf(tail) >= 0) return base + "0";
+    if ("TSEIL".indexOf(tail) >= 0) return base + "+";
+    return s;
+  }
   return s;
+}
+function isGradeToken(txt){
+  var s = String(txt || "").replace(/[^A-Za-z0-9+]/g, "");
+  if (!s || s.length > 3) return null;
+  var g = normGrade(s);
+  return (Object.prototype.hasOwnProperty.call(GRADE, g) || g === "P" || g === "NP") ? g : null;
+}
+var SKIP_CELL_RE = /^(?:재|재수|재수강|비고|인정학과|소계|합계|조회합계|학점|평점|성적|등급|과목명|이수구분|개설학과|교과목코드|교과목명|명세|비고란)$/;
+function isNameCell(c){
+  if (!c || c.length < 2) return false;
+  if (/^[0-9.,:\-\/\s]+$/.test(c)) return false;
+  if (SKIP_CELL_RE.test(c.replace(/\s/g, ""))) return false;
+  if (GUBUN_RE.test(c.replace(/\s/g, ""))) return false;
+  if (looksCode(c)) return false;
+  return /[가-힣A-Za-z]{2}/.test(c);
+}
+/* 한 줄에서 과목명다운 칸을 고른다 (한글이 많은 칸 → 긴 칸 순) */
+function pickNameCell(cells, skip){
+  var best = "", bestScore = -1, n, c, han, score;
+  for (n=0;n<cells.length;n++){
+    if (skip.indexOf(n) >= 0) continue;
+    c = cells[n];
+    if (!isNameCell(c)) continue;
+    han = (c.match(/[가-힣]/g) || []).length;
+    score = han * 2 + Math.min(c.length, 40);
+    if (score > bestScore){ bestScore = score; best = c; }
+  }
+  return best;
 }
 function parseTranscript(text){
   var src = String(text || "");
   var lines = src.split(/\r?\n/);
-  var rows = [];
+  var rows = [], pending = [], blank = 0;
 
+  /* 한 과목이 여러 줄로 쪼개진 표(과목명 줄 → 1전공 / 2 / C+)를 합치기 위해
+     등급이 없는 줄은 잠시 모아 두고, 등급이 나온 줄에서 합쳐 읽는다. */
   lines.forEach(function(raw){
     var line = raw.trim();
     if (!line) return;
@@ -877,19 +920,33 @@ function parseTranscript(text){
       .map(function(c){ return c.trim(); }).filter(function(c){ return c !== ""; });
     if (!cells.length) return;
 
-    var gi = -1, gtxt = null;
-    for (var i=0;i<cells.length;i++){
-      var g = normGrade(cells[i]);
-      if (Object.prototype.hasOwnProperty.call(GRADE, g) || g === "P" || g === "NP"){ gi = i; gtxt = g; break; }
+    var gi = -1, gtxt = null, i;
+    for (i=0;i<cells.length;i++){
+      var g = isGradeToken(cells[i]);
+      if (g){ gi = i; gtxt = g; break; }
     }
-    if (gi < 0) return;
+    if (gi < 0){
+      /* 등급이 없는 줄: 한 줄짜리 `1전공`, `2`, 과목명 조각일 수 있으니 모아 둔다 */
+      if (pending.length < 6) pending.push({ cells: cells, line: line });
+      return;
+    }
+
+    var pool = [];
+    pending.forEach(function(p){ pool = pool.concat(p.cells); });
+    pending = [];
 
     var ci = -1, cred = null, j, m;
     for (j=gi-1;j>=0;j--){
       m = /^([0-9])(\.[0-9])?$/.exec(cells[j]);
       if (m){ ci = j; cred = Number(cells[j]); break; }
     }
-    if (ci < 0){
+    if (ci < 0 && pool.length){
+      for (j=pool.length-1;j>=0;j--){
+        m = /^([0-9])(\.[0-9])?$/.exec(pool[j]);
+        if (m){ cred = Number(pool[j]); break; }
+      }
+    }
+    if (cred === null){
       for (j=gi+1;j<cells.length;j++){
         m = /^([0-9])(\.[0-9])?$/.exec(cells[j]);
         if (m){ ci = j; cred = Number(cells[j]); break; }
@@ -897,32 +954,48 @@ function parseTranscript(text){
     }
     if (cred === null || cred <= 0 || cred > 6) return;
 
-    var name = "";
-    for (var n=0;n<cells.length;n++){
-      if (n === gi || n === ci) continue;
-      var c = cells[n];
-      if (/^[0-9.,]+$/.test(c)) continue;
-      if (/^계절/.test(c)) continue;
-      if (normGrade(c) === "P" || normGrade(c) === "NP") continue;
-      name = c; break;
-    }
+    var name = pickNameCell(cells, [gi, ci]);
+    if (!name) name = pickNameCell(pool, []);
     if (!name) return;
+    /* 영문 과목명이 함께 있으면 한글 이름만 남긴다 */
+    var cut = name.search(/\((?=[A-Za-z])/);
+    if (cut > 1 && /[가-힣]/.test(name.slice(0, cut))) name = name.slice(0, cut);
+    name = name.replace(/\s+/g, " ").trim();
 
-    var required = /(전필|필수|기초필|교직필)/.test(line) || /\b전공기초\b/.test(line);
+    var merged = line + " " + pool.join(" ");
+    var required = /(전필|필수|기초필|교직필)/.test(merged) || /\b전공기초\b/.test(merged);
     /* 줄에 `계절` 키워드가 없으면 보수적으로 계절 X */
-    var seasonal = /계절/.test(line) && !/계절\s*(?:X|x|✕|불가|미개설|없음|N)/.test(line);
+    var seasonal = /계절/.test(merged) && !/계절\s*(?:X|x|✕|불가|미개설|없음|N)/.test(merged);
     rows.push({ name: name, credits: cred, grade: gtxt, required: !!required, seasonal: !!seasonal });
   });
+
+  /* 등급을 못 읽어 물음표로 표시된 줄 수 (사진 인식 안내에 쓴다) */
+  lines.forEach(function(ln){ if (/\t\?\t|\t\?$/.test(ln)) blank++; });
 
   var graded = rows.filter(function(r){ return Object.prototype.hasOwnProperty.call(GRADE, r.grade); });
   var credSum = 0, scoreSum = 0;
   graded.forEach(function(r){ credSum += r.credits; scoreSum += GRADE[r.grade] * r.credits; });
 
   var mGpa = /(?:평점\s*평균|누적\s*평점|총\s*평점|평점)\s*[:：]?\s*([0-4](?:\.[0-9]{1,2})?)/.exec(src);
-  var mCred = /(?:취득\s*학점|이수\s*학점|취득학점|이수학점)\s*[:：]?\s*([0-9]{1,3})/.exec(src);
+  /* 취득학점 · 조회합계 89.0 학점 · 총 89 학점 같은 합계 줄 */
+  var mCred = /(?:취득\s*학점|이수\s*학점|취득학점|이수학점)\s*[:：]?\s*([0-9]{1,3})/.exec(src)
+    || /(?:조회\s*합계|이수\s*합계|취득\s*합계|총\s*이수|합계)[^0-9]{0,12}([0-9]{1,3}(?:\.[0-9]{1,2})?)\s*학점/.exec(src)
+    || /([0-9]{1,3}(?:\.[0-9])?)\s*학점\s*(?:취득|이수)/.exec(src);
+  /* 한 줄이 통째로 합계인 경우: '... 89.0 학점' (조회합계를 OCR이 비슷하게 잘못 읽어도) */
+  if (!mCred){
+    lines.forEach(function(ln){
+      if (!/학점/.test(ln)) return;
+      if (isGradeToken(ln.replace(/\s+/g, " ").split(" ").pop() || "")) return;
+      var mm = /([0-9]{1,3}(?:\.[0-9]{1,2})?)\s*학점/.exec(ln);
+      if (!mm) return;
+      var v = Number(mm[1]);
+      if (!(v >= 20 && v <= 200)) return;
+      if (/합계|조회|취득|이수|총|평점/.test(ln) || v >= 30) mCred = mm;
+    });
+  }
   var gpaVal = null, credVal = null;
   if (mGpa){ var gv = parseFloat(mGpa[1]); if (gv >= 0 && gv <= 4.5) gpaVal = gv; }
-  if (mCred){ var cv = parseInt(mCred[1], 10); if (cv >= 1 && cv <= 200) credVal = cv; }
+  if (mCred){ var cv = Math.round(parseFloat(mCred[1])); if (cv >= 1 && cv <= 200) credVal = cv; }
   var calcGpa = credSum > 0 ? scoreSum / credSum : null;
   var calcCred = credSum > 0 ? credSum : null;
 
@@ -931,6 +1004,7 @@ function parseTranscript(text){
 
   return {
     rows: rows.length,
+    blank: blank,
     low: low,
     gpa: gpaVal !== null ? gpaVal : calcGpa,
     credits: credVal !== null ? credVal : calcCred,
@@ -954,13 +1028,19 @@ function renderCourses(){
         '<span class="cname">' + esc(c.name) + "</span>" +
         '<span class="cmeta">' + c.grade + " · " + c.credits + "학점</span>" +
         '<button type="button" class="lock' + (c.required ? " on" : "") + '" data-act="lock" data-id="' + c.id + '" ' +
-          'title="필수 과목은 포기할 수 없어요">' + (c.required ? "필수" : "포기가능") + "</button>" +
+          'title="' + (c.required ? "필수로 잠겨 있어요 — 누르면 ‘포기가능’으로 돌아가요" : "눌러서 ‘필수’로 잠그기 — 필수 과목은 학점포기에서 빠져요") + '" ' +
+          'aria-pressed="' + (c.required ? "true" : "false") + '">' + (c.required ? "필수" : "포기가능") + "</button>" +
         '<button type="button" class="sea' + (c.seasonal ? " on" : "") + '" data-act="sea" data-id="' + c.id + '" ' +
           'title="계절학기에 개설되는 과목인지" aria-pressed="' + (c.seasonal ? "true" : "false") + '">' +
           (c.seasonal ? "계절 O" : "계절 X") + "</button>" +
         '<button type="button" class="del" data-act="del" data-id="' + c.id + '" aria-label="삭제">✕</button>' +
       "</li>";
     }).join("");
+  }
+  var rw = $("reqWarn");
+  if (rw){
+    var anyReq = state.courses.some(function(c){ return c.required; });
+    rw.hidden = !(state.courses.length && !anyReq);
   }
   var sum = state.courses.reduce(function(t, c){ return t + c.credits; }, 0);
   var badge = $("lowBadge");
@@ -1001,6 +1081,7 @@ function applyParsed(res, src, extra){
   var seaLow = res.low.filter(function(c){ return c.seasonal === true; });
   var seaSum = seaLow.reduce(function(t, c){ return t + c.credits; }, 0);
   var head = "과목 " + res.rows + "개를 읽어 C+ 이하 " + res.low.length + "과목(" + sum + "학점)을 채웠어요. ";
+  if (res.blank){ head += "등급을 못 읽은 " + res.blank + "줄은 등급 자리에 ‘?’로 두었어요 — 아래 칸에서 채운 뒤 [자동 추출]을 다시 눌러 주세요. "; }
   if (seaLow.length){
     head += "이 중 계절 O는 " + seaLow.length + "과목(" + seaSum + "학점)이에요. ";
   } else {
@@ -1168,33 +1249,383 @@ function pdfLines(items){
   }).filter(function(s){ return s !== ""; });
 }
 
-/* 사진: 미리보기를 바로 띄우고, 브라우저 안에서 Tesseract로 글자를 읽는다.
-   라이브러리는 처음 한 번만 CDN에서 받고, 실패하면 안내만 남긴다. */
+/* ── 사진 글자 인식 ──
+   성적표 캡처는 세로로 길고 글자가 작아서, 사진을 그대로 넣으면 글자를 거의 못 읽는다.
+   그래서 (1) 폭을 키우고 흑백·대비를 보정하고
+        (2) 표의 가로·세로 줄을 찾아 한 줄(행)씩 잘라 읽고
+        (3) 열 위치로 과목명·학점·등급을 모아 '과목명 <탭> 학점 <탭> 등급 <탭> 이수구분' 줄로 만든 뒤
+   아래 파서(parseTranscript)에 넘긴다. 표 줄을 못 찾으면 사진 전체를 한 번에 읽는다. */
+var PHOTO = { minW: 1800, maxW: 1800, chunkH: 1200, chunkOverlap: 200 };
+
+function cvMake(w, h){
+  var c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  return c;
+}
+function decodePhoto(file){
+  return new Promise(function(res, rej){
+    if (window.createImageBitmap){
+      createImageBitmap(file).then(res, function(){ loadViaImg(); });
+    } else { loadViaImg(); }
+    function loadViaImg(){
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function(){ URL.revokeObjectURL(url); res(img); };
+      img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("decode")); };
+      img.src = url;
+    }
+  });
+}
+/* 폭 1400~1800px로 맞추고 흑백 + 대비 보정 (옅은 표 줄과 작은 글자를 살린다) */
+function photoCanvas(src){
+  var sw = src.width || src.naturalWidth, sh = src.height || src.naturalHeight;
+  var scale = sw < PHOTO.minW ? Math.min(2.5, PHOTO.minW / sw) : (sw > PHOTO.maxW ? PHOTO.maxW / sw : 1);
+  var w = Math.round(sw * scale), h = Math.round(sh * scale);
+  var c = cvMake(w, h), ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(src, 0, 0, w, h);
+  var im = ctx.getImageData(0, 0, w, h), d = im.data, n = w * h, i;
+  var g = new Uint8Array(n);
+  for (i=0;i<n;i++) g[i] = (d[i*4]*299 + d[i*4+1]*587 + d[i*4+2]*114) / 1000;
+  var hist = new Uint32Array(256), acc = 0, lo = 0, hi = 255;
+  for (i=0;i<n;i++) hist[g[i]]++;
+  for (i=0;i<256;i++){ acc += hist[i]; if (acc >= n * 0.02){ lo = i; break; } }
+  acc = 0;
+  for (i=255;i>=0;i--){ acc += hist[i]; if (acc >= n * 0.02){ hi = i; break; } }
+  if (hi <= lo + 8){ lo = 0; hi = 255; }
+  var span = hi - lo;
+  for (i=0;i<n;i++){
+    var v = (g[i] - lo) * 255 / span;
+    v = 128 + (v - 128) * 1.15;
+    v = v < 0 ? 0 : (v > 255 ? 255 : v);
+    d[i*4] = d[i*4+1] = d[i*4+2] = v; d[i*4+3] = 255;
+  }
+  ctx.putImageData(im, 0, 0);
+  return c;
+}
+/* 표의 가로 줄(행 경계)과 세로 줄(열 경계)을 픽셀 밀도로 찾는다 */
+function photoGrid(c){
+  var W = c.width, H = c.height;
+  var d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+  var rowInk = new Float32Array(H), colInk = new Float32Array(W), x, y, off, cnt;
+  for (y=0;y<H;y++){
+    off = y * W * 4; cnt = 0;
+    for (x=0;x<W;x++){ if (d[off + x*4] < 205) cnt++; }
+    rowInk[y] = cnt / W;
+  }
+  for (x=0;x<W;x++){
+    cnt = 0;
+    for (y=0;y<H;y++){ if (d[(y*W + x)*4] < 205) cnt++; }
+    colInk[x] = cnt / H;
+  }
+  function runs(arr, thr, maxLen){
+    var out = [], start = -1, i;
+    for (i=0;i<arr.length;i++){
+      if (arr[i] > thr){ if (start < 0) start = i; }
+      else if (start >= 0){ if (i - start <= maxLen) out.push([start, i-1]); start = -1; }
+    }
+    if (start >= 0 && arr.length - start <= maxLen) out.push([start, arr.length-1]);
+    return out;
+  }
+  /* 가로줄: 폭 거의 전체가 어두운 줄. 학기 구분처럼 회색으로 칠한 띠도 경계로 본다 */
+  var hb = runs(rowInk, 0.85, Math.round(H * 0.09));
+  /* 세로줄: 위아래로 거의 끊기지 않고 이어지는 열만 (글자가 빼곡한 열과 구분) */
+  var cont = new Float32Array(W), vb = [], i, j, best, cur;
+  for (i=0;i<W;i++){
+    best = 0; cur = 0;
+    for (j=0;j<H;j++){
+      if (d[(j*W + i)*4] < 225){ cur++; if (cur > best) best = cur; }
+      else cur = 0;
+    }
+    cont[i] = best / H;
+  }
+  var vr = runs(cont, 0.55, Math.max(4, Math.round(W * 0.02)));
+  for (i=0;i<vr.length;i++) vb.push(Math.round((vr[i][0] + vr[i][1]) / 2));
+  /* 행 경계 사이 = 한 과목 줄. 너무 낮은 띠는 줄 경계가 붙은 것으로 보고 버린다 */
+  var rows = [], gaps = [], k;
+  for (k=0;k<hb.length-1;k++){
+    var y0 = hb[k][1] + 1, y1 = hb[k+1][0] - 1;
+    if (y1 > y0) gaps.push(y1 - y0);
+  }
+  var med = gaps.length ? gaps.slice().sort(function(a, b){ return a - b; })[Math.floor(gaps.length/2)] : 0;
+  for (k=0;k<hb.length-1;k++){
+    var a0 = hb[k][1] + 1, a1 = hb[k+1][0] - 1;
+    if (a1 - a0 < Math.max(12, Math.round(med * 0.45))) continue;
+    rows.push([a0, a1]);
+  }
+  return { rows: rows, cols: vb, bars: hb, W: W, H: H };
+}
+function cropPx(c, x0, y0, x1, y1, pad){
+  pad = pad || 0;
+  var t = cvMake((x1 - x0) + pad * 2, (y1 - y0) + pad * 2), ctx = t.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, t.width, t.height);
+  ctx.drawImage(c, x0, y0, x1 - x0, y1 - y0, pad, pad, x1 - x0, y1 - y0);
+  return t;
+}
+/* 같은 칸 안의 단어들을 줄별로 모아 이어 붙인다.
+   한글은 글자마다 단어로 쪼개져 나오고, 같은 글자를 두 번 겹쳐 내놓기도 해서
+   x 위치가 겹치는 단어는 긴 쪽만 남긴다. */
+function wordsToText(words){
+  if (!words.length) return "";
+  var ws = words.slice().sort(function(a, b){ return a.y0 - b.y0 || a.x0 - b.x0; });
+  var heights = ws.map(function(w){ return Math.max(1, w.y1 - w.y0); }).sort(function(a, b){ return a - b; });
+  var med = heights[Math.floor(heights.length / 2)] || 12;
+  var tol = Math.max(8, med * 0.7);
+  var lines = [], cur = [], baseY = null;
+  ws.forEach(function(w){
+    if (baseY === null || Math.abs(w.y0 - baseY) <= tol){ cur.push(w); if (baseY === null) baseY = w.y0; }
+    else { lines.push(cur); cur = [w]; baseY = w.y0; }
+  });
+  if (cur.length) lines.push(cur);
+  var out = [];
+  lines.forEach(function(ln){
+    var kept = [];
+    ln.sort(function(a, b){ return a.x0 - b.x0; }).forEach(function(w){
+      var last = kept[kept.length - 1];
+      if (last && w.x0 < last.x1 - 2 && (w.t.indexOf(last.t) >= 0 || last.t.indexOf(w.t) >= 0)){
+        /* 같은 글자를 두 번 내놓은 경우만 합친다 (더 긴 쪽만 남김) */
+        if (w.t.length > last.t.length) kept[kept.length - 1] = w;
+        return;
+      }
+      kept.push(w);
+    });
+    var txt = "", prev = null;
+    kept.forEach(function(w){
+      if (!w.t) return;
+      if (!prev){ txt = w.t; prev = w; return; }
+      var gap = w.x0 - prev.x1;
+      if (gap > Math.max(6, med * 0.55)) txt += " ";
+      txt += w.t;
+      prev = w;
+    });
+    if (txt) out.push(txt);
+  });
+  return out.join(" ").replace(/\s+/g, " ").trim();
+}
+/* OCR이 자주 틀리는 등급 글자 보정: C0→CO, B0→BO, +→t/s/e 등 */
+function photoGrade(raw){
+  var s = String(raw || "").toUpperCase().replace(/[^A-Z0-9+]/g, "");
+  if (!s) return "";
+  if (/^(PASS|P)$/.test(s)) return "P";
+  if (/^(NP|NONE|N)$/.test(s)) return "NP";
+  var m = /^([ABCDF])([A-Z0-9+]{1,2})$/.exec(s);
+  if (!m) return Object.prototype.hasOwnProperty.call(GRADE, s) ? s : "";
+  var base = m[1], tail = m[2].charAt(0);
+  if (tail === "+") return base + "+";
+  if ("0OQDRU8".indexOf(tail) >= 0) return base + "0";
+  return base + "+";   /* + 를 t·s·e·i 로 읽은 경우 */
+}
+var GUBUN_RE = /^(?:제?[12]?전공|부전공?|복수전공|연계전공|융합전공|교양|교선|교필|핵교|전선|전필|전기|일선|기초|계열|소계|합계|이수구분)$/;
+function looksCode(c){
+  return /^[A-Z]{0,3}[0-9]{3,6}[A-Z0-9]?$/.test(c) && /[0-9]{4,}/.test(c);
+}
+/* 표를 행 단위로 읽어 '과목명\t학점\t등급\t이수구분' 줄을 만든다 */
+async function ocrPhotoTable(worker, canvas, grid){
+  var cols = grid.cols, W = grid.W, bounds = [0].concat(cols, [W]);
+  var i, k, c, n, j;
+
+  function bandWords(res){
+    return ((res.data && res.data.words) || []).filter(function(w){ return w.text && w.text.trim(); })
+      .map(function(w){ return { t: w.text.trim(), x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 }; });
+  }
+  function cellsOf(words){
+    var cells = [];
+    for (c=0;c<bounds.length-1;c++){
+      var cx0 = bounds[c], cx1 = bounds[c + 1];
+      cells.push(wordsToText(words.filter(function(w){ var cx = (w.x0 + w.x1) / 2; return cx >= cx0 && cx < cx1; })));
+    }
+    return cells;
+  }
+  function isValidGrade(g){
+    return !!g && (Object.prototype.hasOwnProperty.call(GRADE, g) || g === "P" || g === "NP");
+  }
+  function pickName(cells, skipA, skipB){
+    var name = "", gubun = "", n2, c3;
+    for (n2=0;n2<cells.length;n2++){
+      if (n2 === skipA || n2 === skipB) continue;
+      c3 = cells[n2];
+      if (!c3 || /^[0-9.,\s]+$/.test(c3)) continue;
+      if (looksCode(c3)) continue;
+      if (GUBUN_RE.test(c3.replace(/\s/g, ""))){ if (!gubun) gubun = c3; continue; }
+      if (/^계절/.test(c3)) continue;
+      if (/^(재|재수강|재수|비고|인정학과|PASS|NP)$/.test(c3)) continue;
+      if (c3.length > name.length && /[가-힣A-Za-z]/.test(c3)) name = c3;
+    }
+    return { name: name, gubun: gubun };
+  }
+  /* 1단계: 줄마다 한 번씩 읽어 칸 내용을 모은다 */
+  var items = [], notes = [];
+  for (i=0;i<grid.rows.length;i++){
+    var band = grid.rows[i];
+    var res = await worker.recognize(cropPx(canvas, 0, band[0], W, band[1]));
+    var words = bandWords(res);
+    items.push({ band: band, cells: cellsOf(words), text: wordsToText(words) });
+    if ((i + 1) % 8 === 0) statusMsg("사진에서 글자 읽는 중… " + Math.round((i + 1) / grid.rows.length * 100) + "%", false);
+  }
+  /* 등급·학점 칸이 어느 열인지: 줄마다 찾아본 뒤 가장 많이 나온 열을 쓴다 */
+  var gVote = {}, cVote = {};
+  items.forEach(function(it){
+    var gi = -1;
+    for (var k2=it.cells.length-1;k2>=1;k2--){
+      var g2 = photoGrade(it.cells[k2]);
+      if (isValidGrade(g2) && it.cells[k2].replace(/[^A-Za-z0-9+]/g, "").length <= 3){ gi = k2; break; }
+    }
+    if (gi < 0) return;
+    gVote[gi] = (gVote[gi] || 0) + 1;
+    for (var j2=gi-1;j2>=0 && j2>=gi-4;j2--){
+      if (/^([1-6])(?:[\.·]0?)?$/.test(it.cells[j2])){ cVote[j2] = (cVote[j2] || 0) + 1; break; }
+    }
+  });
+  function top(v){ var b = -1, bc = 0; for (var kk in v){ if (v[kk] > bc){ bc = v[kk]; b = Number(kk); } } return b; }
+  var gcol = top(gVote), ccol = top(cVote);
+  /* 학점 칸은 등급 칸 왼쪽에서 '한 자리 숫자'가 가장 많이 나오는 열 —
+     등급 칸에 가까운 쪽을 우선한다 (명세 칸에도 숫자가 있어서 거리로 가른다) */
+  if (gcol >= 2){
+    var digitCount = {}, r2, j3;
+    for (j3=0;j3<gcol;j3++){
+      digitCount[j3] = 0;
+      for (r2=0;r2<items.length;r2++){
+        if (/^[1-6]$/.test((items[r2].cells[j3] || "").trim())) digitCount[j3]++;
+      }
+    }
+    var near = -1, bestCount = Math.max(2, Math.round(items.length * 0.5));
+    for (j3=gcol-1;j3>=0;j3--){
+      if (digitCount[j3] >= bestCount){ near = j3; break; }
+    }
+    if (near >= 0) ccol = near;
+  }
+
+  /* 2단계: 등급을 못 읽은 줄은 등급 글자만 남겨 한 번 더, 그래도 안 되면 흩어진 글자 모드로 */
+  var retry = [];
+  items.forEach(function(it){
+    if (gcol >= 1) it.grade = photoGrade(it.cells[gcol]);
+    else {
+      for (var k3=it.cells.length-1;k3>=1;k3--){
+        var g3 = photoGrade(it.cells[k3]);
+        if (isValidGrade(g3)){ it.grade = g3; break; }
+      }
+    }
+    if (!isValidGrade(it.grade)) retry.push(it);
+  });
+  if (retry.length && gcol >= 1){
+    var gc0 = bounds[gcol], gc1 = bounds[gcol + 1], gmid = (gc0 + gc1) / 2;
+    for (i=0;i<retry.length;i++){
+      var it = retry[i];
+      var cropB = cropPx(canvas, 0, it.band[0], W, it.band[1]);
+      await worker.setParameters({ tessedit_pageseg_mode: "6", tessedit_char_whitelist: "0123456789ABCDFP+O" });
+      var cand = bandWords(await worker.recognize(cropB))
+        .filter(function(w){ var cx = (w.x0 + w.x1) / 2; return cx >= gc0 - 18 && cx <= gc1 + 18; })
+        .map(function(w){ return photoGrade(w.t); }).filter(isValidGrade);
+      if (cand.length){ it.grade = cand[0]; continue; }
+      await worker.setParameters({ tessedit_pageseg_mode: "11" });
+      var all3 = bandWords(await worker.recognize(cropB));
+      var bestGrade = "", bestDist = 1e9;
+      for (k=0;k<all3.length;k++){
+        var gg = photoGrade(all3[k].t);
+        if (!isValidGrade(gg)) continue;
+        var dist = Math.abs((all3[k].x0 + all3[k].x1) / 2 - gmid);
+        if (dist < bestDist){ bestDist = dist; bestGrade = gg; }
+      }
+      if (bestGrade) it.grade = bestGrade;
+    }
+    await worker.setParameters({ tessedit_pageseg_mode: "6", tessedit_char_whitelist: "" });
+  }
+
+  /* 표 아래 합계 띠(예: 조회합계 89.0 학점)는 따로 읽어 아래에 붙인다.
+     글자가 드문드문한 띠라 흩어진 글자 모드(11)가 더 잘 읽는다. */
+  var bars = grid.bars || [];
+  if (bars.length) await worker.setParameters({ tessedit_pageseg_mode: "11" });
+  for (i=0;i<bars.length;i++){
+    var bar = bars[i];
+    if (bar[1] - bar[0] < 8) continue;
+    if (items.length && bar[0] <= items[items.length - 1].band[1]) continue;
+    var tb = wordsToText(bandWords(await worker.recognize(cropPx(canvas, 0, bar[0], W, bar[1], 10))));
+    if (tb && !/^[0-9\s\-]+$/.test(tb)) notes.push(tb);
+  }
+  if (bars.length) await worker.setParameters({ tessedit_pageseg_mode: "6" });
+
+  /* 줄 만들기: 과목명 <탭> 학점 <탭> 등급 <탭> 이수구분 */
+  var lines = [], missing = 0;
+  items.forEach(function(it){
+    var credit = "";
+    if (ccol >= 0){
+      var cm = /^([1-6])(?:[\.·]0?)?$/.exec(it.cells[ccol] || "");
+      if (cm) credit = cm[1];
+    }
+    if (!credit && gcol >= 0){
+      for (j=gcol-1;j>=0 && j>=gcol-4;j--){
+        var cm2 = /^([1-6])(?:[\.·]0?)?$/.exec(it.cells[j] || "");
+        if (cm2){ credit = cm2[1]; break; }
+      }
+    }
+    var picked = pickName(it.cells, gcol, ccol);
+    var name = picked.name || "";
+    /* 영문 과목명이 함께 있으면 한글 이름만 남긴다 */
+    var cut = name.search(/\((?=[A-Za-z])/);
+    if (cut > 1 && /[가-힣]/.test(name.slice(0, cut))) name = name.slice(0, cut);
+    name = name.replace(/\s+/g, " ").replace(/[\(\)\[\]\{\}「」<>]+/g, "").trim();
+    if (!credit || name.length < 2 || !/[가-힣A-Za-z]/.test(name)){ if (it.text) notes.push(it.text); return; }
+    if (!isValidGrade(it.grade)){ missing++; lines.push([name, credit, "?", picked.gubun].join("\t")); return; }
+    lines.push([name, credit, it.grade, picked.gubun].join("\t"));
+  });
+  return { text: lines.join("\n") + (notes.length ? "\n" + notes.join("\n") : ""),
+           rows: lines.length, missing: missing, table: true };
+}
+/* 표 줄을 못 찾았을 때: 사진 전체(또는 세로로 잘라)를 한 번에 읽는다 */
+async function ocrPhotoPlain(worker, canvas){
+  var texts = [], H = canvas.height, y = 0;
+  if (H <= PHOTO.chunkH * 1.6){
+    var r = await worker.recognize(canvas);
+    return ((r.data && r.data.text) || "").trim();
+  }
+  while (y < H){
+    var y1 = Math.min(H, y + PHOTO.chunkH);
+    var part = cropPx(canvas, 0, y, canvas.width, y1);
+    var rr = await worker.recognize(part);
+    texts.push(((rr.data && rr.data.text) || "").trim());
+    statusMsg("사진에서 글자 읽는 중… " + Math.round(y1 / H * 100) + "%", false);
+    if (y1 >= H) break;
+    y = y1 - PHOTO.chunkOverlap;
+  }
+  /* 겹친 구간에서 같은 줄이 두 번 나오면 한 번만 */
+  var seen = {}, out = [];
+  texts.join("\n").split(/\r?\n/).forEach(function(ln){
+    var k = ln.replace(/\s+/g, " ").trim();
+    if (!k) return;
+    if (seen[k]) return;
+    seen[k] = 1; out.push(ln);
+  });
+  return out.join("\n");
+}
 async function readImageFile(file){
-  statusMsg("사진에서 글자 읽는 중…", false);
+  statusMsg("사진 준비 중…", false);
   try {
     await loadScript(TESS_SRC, 25000);
     var T = window.Tesseract;
     if (!T) throw new Error("no-lib");
-    var opts = {
-      logger: function(m){
-        if (m && m.status === "recognizing text" && typeof m.progress === "number"){
-          statusMsg("사진에서 글자 읽는 중… " + Math.round(m.progress * 100) + "%", false);
-        }
-      }
-    };
-    var text = "";
+    var bmp = await decodePhoto(file);
+    var cv = photoCanvas(bmp);
+    statusMsg("사진에서 글자 읽는 중…", false);
+    var text = "", mode = "plain";
     if (typeof T.createWorker === "function"){
-      var worker = await T.createWorker("kor+eng", 1, opts);
+      var worker = await T.createWorker("kor+eng", 1, {});
       try {
-        var out = await worker.recognize(file);
-        text = (out && out.data && out.data.text) || "";
+        await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1", user_defined_dpi: "300" });
+        var grid = photoGrid(cv);
+        if (grid.rows.length >= 3 && grid.cols.length >= 2){
+          var tbl = await ocrPhotoTable(worker, cv, grid);
+          if (tbl.rows >= 3){ text = tbl.text; mode = "table"; }
+        }
+        if (mode !== "table"){
+          await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1", user_defined_dpi: "300" });
+          text = await ocrPhotoPlain(worker, cv);
+        }
       } finally {
         try { await worker.terminate(); } catch(e){}
       }
     } else if (typeof T.recognize === "function"){
-      var out2 = await T.recognize(file, "kor+eng", opts);
-      text = (out2 && out2.data && out2.data.text) || "";
+      var out2 = await T.recognize(cv, "kor+eng", {});
+      text = ((out2 && out2.data && out2.data.text) || "").trim();
     } else {
       throw new Error("no-api");
     }
@@ -1202,7 +1633,9 @@ async function readImageFile(file){
     if (!text) throw new Error("empty");
     $("pasteBox").value = text;
     applyParsed(parseTranscript(text), "photo",
-      "인식이 어긋난 글자가 있으면 아래 칸에서 살짝 고친 뒤 [자동 추출]을 눌러 주세요. 계절 O/X도 목록에서 한 번 확인해 주세요.");
+      mode === "table"
+        ? "표를 한 줄씩 읽어 과목명·학점·등급을 정리했어요. 과목명이나 등급이 어긋난 줄은 아래 칸에서 고친 뒤 [자동 추출]을 눌러 주세요. 필수 과목은 목록에서 ‘필수’로 잠가 두세요."
+        : "인식이 어긋난 글자가 있으면 아래 칸에서 살짝 고친 뒤 [자동 추출]을 눌러 주세요. 계절 O/X와 필수 과목은 목록에서 한 번 확인해 주세요.");
   } catch(e){
     statusMsg("사진은 미리보기만 넣었어요. 이 환경에서는 글자 인식을 불러오지 못했어요 — 스캔본 PDF라면 캡처 사진이나 텍스트 붙여넣기를 이용해 주세요.", true);
   }
@@ -1449,7 +1882,8 @@ function assumeHTML(f){
     "<li><b>학점포기</b>한 학점은 산출 학점에서 빠지고 그만큼 다시 채워야 해요. " + pinch + "</li>" +
     "<li><b>재수강</b>은 잔여 한도 안에서 기존 점수를 빼고 다시 반영하며 상한은 A0(4.0). 계절 재수강은 <b>계절 O</b>로 켠 과목에서만, 재수강 한도 밖으로 잡아요.</li>" +
     "<li><b>기간</b>은 학기당 18학점, 계절학기 1회 6학점·최대 2회, 추가학기 1회 18학점으로 계산했어요. 휴학은 기간만 늘고 평점은 그대로예요.</li>" +
-    "<li>학과·트랙 값은 일반화한 예시라 학교·학번에 따라 달라요. 필수과목·PASS 과목·졸업인증은 넣지 않았으니 실제 개설 과목과 학사 규정은 학교 안내로 확인하세요.</li>" +
+    "<li><b>전공필수·교양필수</b>는 성적표에 표시가 없고 학과·캠퍼스(서울·글로벌)마다 달라요. 학점포기가 안 되는 필수 과목은 목록에서 <b>필수</b>로 잠그면 포기 대상에서 빠지고 재수강으로만 반영돼요. 잠그지 않으면 포기 대상으로 잡힐 수 있어요.</li>" +
+    "<li>학과·트랙 값은 일반화한 예시라 학교·학번에 따라 달라요. PASS 과목·졸업인증은 넣지 않았으니 실제 개설 과목과 학사 규정은 학교 안내로 확인하세요.</li>" +
   "</ul>";
 }
 
