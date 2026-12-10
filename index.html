@@ -84,10 +84,12 @@
   /* ── 중간 목표 시점 칩 (N학기 전까지) ── */
   .grp{margin:-1px 0 -2px;font-size:10px;color:var(--ink4);letter-spacing:.01em;display:flex;align-items:baseline;gap:6px;line-height:1.5}
   .grp span{font-size:9.5px;color:var(--ink4)}
-  .chips.mid{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:5px}
+  .chips.mid{grid-template-columns:repeat(4,1fr);gap:5px}
   .chips.mid .chip{padding:9px 3px;align-items:center;text-align:center;gap:1px;border-radius:10px}
   .chips.mid .chip b{font-size:10.5px;letter-spacing:-.04em;white-space:nowrap}
   .chips.mid .chip span{font-size:9.5px;white-space:nowrap}
+  /* 한 줄을 다 못 채우고 한 칸만 남으면 그 칩이 줄 전체를 쓴다 (5개·1개일 때) */
+  .chips.mid .chip:last-child:nth-child(4n+1){grid-column:1/-1}
   .chips.seg{grid-template-columns:repeat(5,1fr);gap:5px}
   .chips.seg .chip{padding:9px 2px;align-items:center;text-align:center;gap:1px;border-radius:10px}
   .chips.seg .chip b{font-size:11px;letter-spacing:-.04em;white-space:nowrap}
@@ -283,6 +285,9 @@
   }
   @media (max-width:344px){
     .chips{grid-template-columns:1fr}
+    .chips.mid{grid-template-columns:repeat(3,1fr)}
+    .chips.mid .chip:last-child:nth-child(4n+1){grid-column:auto}
+    .chips.mid .chip:last-child:nth-child(3n+1){grid-column:1/-1}
     .grid2{grid-template-columns:1fr}
     .target{grid-template-columns:auto 1fr}
     .target #tNum{grid-column:1 / -1;width:100%}
