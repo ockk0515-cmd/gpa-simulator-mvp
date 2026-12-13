@@ -139,12 +139,16 @@
   .crow .cname-edit{flex:1 1 100%;width:100%;min-width:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:6px;padding:2px 5px;background:#fff;line-height:1.4}
   @media (max-width:480px){ .crow .cname-edit{font-size:16px} }
   .crow .cmeta{font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .crow .lock,.crow .sea,.crow .now{font-size:9.5px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:3px 6px;color:var(--ink3);cursor:pointer;white-space:nowrap;line-height:1.45}
+  .crow .lock,.crow .sea,.crow .now,.crow .done{font-size:9.5px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:3px 6px;color:var(--ink3);cursor:pointer;white-space:nowrap;line-height:1.45}
   .crow .lock.on{border-color:var(--ink);color:var(--ink);font-weight:700}
   .crow .sea{border-color:var(--line);background:var(--wash2);color:var(--ink4)}
   .crow .sea.on{border-color:var(--ink);background:#fff;color:var(--ink);font-weight:700}
   .crow .now{border-color:var(--line);background:var(--wash2);color:var(--ink4)}
   .crow .now.on{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:700}
+  .crow .done{border-color:var(--line);background:var(--wash2);color:var(--ink4)}
+  .crow .done.on{border-color:var(--ink);background:var(--wash);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--ink)}
+  .crow .cmeta.dim{color:var(--ink4)}
+  .crow .cexcl{font-size:9px;color:var(--ink4);letter-spacing:.01em}
   .crow .del{margin-left:auto}
   .crow .del{border:0;background:none;color:var(--ink4);font-size:12px;cursor:pointer;padding:3px 2px;line-height:1}
   .chint{margin:4px 0 0;font-size:10.5px;color:var(--ink3);line-height:1.65;word-break:keep-all}
@@ -648,11 +652,13 @@
               <div class="chkrow">
                 <label class="chk"><input type="checkbox" id="cReq"> 필수 (포기 불가)</label>
                 <label class="chk"><input type="checkbox" id="cSea"> 계절 개설</label>
+                <label class="chk"><input type="checkbox" id="cDone"> 이미 재수강함</label>
               </div>
               <button type="button" class="act ghost" id="btnAddCourse">이 과목 추가</button>
             </div>
             <p class="chint">계절학기에 열리는 과목만 <b>계절 O</b>를 켜 주세요. <b>과목명을 누르면 바로 고칠 수 있어요.</b></p>
             <p class="chint reqhint"><b>필수 잠금</b> — 전공필수·교양필수는 성적표에 표시가 없어요. 포기가 안 되는 과목은 <b>포기가능</b>을 눌러 <b>필수</b>로 잠그세요.</p>
+            <p class="chint reqhint"><b>이미 재수강함</b> — 한 번이라도 재수강(재재수강 포함)해서 성적을 취득한 과목은 <b>재수강 전</b>을 눌러 <b>재수강함</b>으로 바꿔 주세요. 그 과목은 <b>재수강·학점포기 대상에서 모두 빠지고</b>(한국외대 학점포기 규정: 이미 재수강한 교과목은 포기 불가), 이미 받은 성적과 이수 학점에는 그대로 들어가요.</p>
             <ul class="clist" id="courseList"></ul>
           </div>
         </div>
@@ -976,6 +982,7 @@ function optionSets(courses, maxSum, excludeIds, allowRequired, onlySeasonal){
   var pool = courses.filter(function(c){
     if (!c || !(c.credits > 0)) return false;
     if (c.retaking) return false;          /* 이번 학기에 이미 재수강 중 — 포기·재수강 후보에서 빠짐 */
+    if (c.retaken) return false;           /* 이미 재수강해 성적을 취득 — 재수강도 학점포기도 불가(한국외대 규정) */
     if (excludeIds && excludeIds.indexOf(c.id) >= 0) return false;
     if (!allowRequired && c.required) return false;
     if (onlySeasonal && c.seasonal !== true) return false;
@@ -1729,7 +1736,7 @@ function parseTranscript(text){
 }
 
 function addCourse(c){
-  state.courses.push({ id: state.cid++, name: c.name, credits: c.credits, grade: c.grade, required: !!c.required, seasonal: c.seasonal === true, retaking: c.retaking === true });
+  state.courses.push({ id: state.cid++, name: c.name, credits: c.credits, grade: c.grade, required: !!c.required, seasonal: c.seasonal === true, retaking: c.retaking === true, retaken: c.retaken === true });
 }
 function courseIdx(id){
   for (var i=0;i<state.courses.length;i++) if (state.courses[i].id === id) return i;
@@ -1779,9 +1786,10 @@ function renderCourses(){
     host.innerHTML = '<li class="cempty">아직 넣은 과목이 없어요. 비워 두면 숫자만으로 계산해요.</li>';
   } else {
     host.innerHTML = state.courses.map(function(c){
-      return '<li class="crow" data-id="' + c.id + '">' +
+      return '<li class="crow' + (c.retaken ? " retaken" : "") + '" data-id="' + c.id + '">' +
         '<span class="cname" role="button" tabindex="0" data-act="rename" data-id="' + c.id + '" title="눌러서 과목명 고치기">' + esc(c.name) + "</span>" +
-        '<span class="cmeta">' + c.grade + " · " + c.credits + "학점</span>" +
+        '<span class="cmeta' + (c.retaken ? " dim" : "") + '">' + c.grade + " · " + c.credits + "학점" +
+          (c.retaken ? ' <span class="cexcl">포기·재수강 제외</span>' : "") + "</span>" +
         '<button type="button" class="lock' + (c.required ? " on" : "") + '" data-act="lock" data-id="' + c.id + '" ' +
           'title="' + (c.required ? "필수로 잠겨 있어요 — 누르면 ‘포기가능’으로 돌아가요" : "눌러서 ‘필수’로 잠그기 — 필수 과목은 학점포기에서 빠져요") + '" ' +
           'aria-pressed="' + (c.required ? "true" : "false") + '">' + (c.required ? "필수" : "포기가능") + "</button>" +
@@ -1791,6 +1799,9 @@ function renderCourses(){
         '<button type="button" class="now' + (c.retaking ? " on" : "") + '" data-act="now" data-id="' + c.id + '" ' +
           'title="' + (c.retaking ? "이번 학기에 재수강 중 — 누르면 해제" : "이번 학기에 이미 재수강 중인 과목이면 눌러 표시") + '" ' +
           'aria-pressed="' + (c.retaking ? "true" : "false") + '">' + (c.retaking ? "✓ 수강 중" : "수강 중") + "</button>" +
+        '<button type="button" class="done' + (c.retaken ? " on" : "") + '" data-act="done" data-id="' + c.id + '" ' +
+          'title="' + (c.retaken ? "이미 재수강해 성적을 받은 과목 — 누르면 해제" : "재수강(재재수강 포함)을 마쳐 성적을 받은 과목이면 눌러 표시 — 재수강·학점포기 대상에서 빠져요") + '" ' +
+          'aria-pressed="' + (c.retaken ? "true" : "false") + '">' + (c.retaken ? "✓ 재수강함" : "재수강 전") + "</button>" +
         '<button type="button" class="del" data-act="del" data-id="' + c.id + '" aria-label="삭제">✕</button>' +
       "</li>";
     }).join("");
@@ -2789,6 +2800,9 @@ function renderResult(){
     if (res.req.post) meta = "지원 <b>" + res.applyReq + "</b> → 졸업 <b>" + res.totalReq + "</b>학점 · " + meta;
   }
   if (f.courses && f.courses.length) meta += " · C+ 이하 " + f.courses.length + "과목";
+  var retakenList = (f.courses || []).filter(function(c){ return c && c.retaken === true; });
+  var retakenSum = retakenList.reduce(function(t, c){ return t + c.credits; }, 0);
+  if (retakenList.length) meta += " · 이미 재수강함 " + retakenList.length + "과목(" + retakenSum + "학점) 제외";
   $("sumMeta").innerHTML = meta;
 
   var hasPlan = !!(f.courses && f.courses.length);
@@ -2807,6 +2821,9 @@ function renderResult(){
   }
   if (res.rcur){
     notes.push("이번 학기 재수강 중 <b>" + res.rcur + "학점</b>은 이미 이수 학점에 들어 있는 것으로 보고, 학점은 그대로 둔 채 기존 성적만 재수강 상한(" + retakeLabel() + ")으로 바꿔 계산했어요.");
+  }
+  if (retakenList.length){
+    notes.push("이미 재수강해 성적을 받은 <b>" + retakenList.length + "과목(" + retakenSum + "학점)</b>은 학점포기·재수강 대상에서 뺐어요(이미 받은 성적과 이수 학점에는 그대로 들어가요).");
   }
   if (cur.mid && res.req.post){
     notes.push("중간 목표는 그 시점 누적 평점으로 판정해요. 이중전공 추가·유보 학점은 넣지 않았어요.");
@@ -3066,8 +3083,9 @@ function assumeHTML(f, sea, p){
       (mid ? esc(p.at) + "까지 새로 듣는 학점" : "남은 학점") + "에서 받아야 하는 평균이에요. 포기한 학점은 다시 채우고, 재수강은 " + retakeLabel() + "까지만 반영해요.</li>" +
     (mid ? "<li><b>중간 목표</b>는 그 시점까지 쓸 수 있는 학점(학기 " + p.semLeft + "개 × " + load + "학점 + 계절 " + Math.min(sea, FIX.seasonMax) + "회 × 6학점) 안에서 그 시점 누적 평점만 판정해요. 졸업 학점·이중전공 추가·유보 학점은 넣지 않아요.</li>" : "") +
     "<li><b>이번 학기 재수강 중(R_cur)</b>은 이미 수강신청이 끝나 수강 중인 재수강이에요. 학점 수는 이수 학점에 이미 들어 있는 것으로 보고 그대로 두고, 기존 성적만 재수강 상한으로 바꿔 다시 계산해요(목록에 없는 학점은 기존 등급을 C0로 가정). 잔여 재수강 한도에서는 빼지 않고(이미 반영된 것으로 봄), 그 과목은 정규·계절 재수강과 학점포기 후보에서 빼요.</li>" +
+    "<li><b>이미 재수강함</b>은 재수강(재재수강 포함)을 마쳐 성적을 받은 과목이에요. 한국외대 학점포기 규정상 이미 재수강해 성적을 취득한 교과목은 포기할 수 없고, 같은 과목을 다시 재수강할 수도 없어 <b>재수강·학점포기 후보에서 모두 빠집니다</b>. 이미 받은 성적과 이수 학점은 그대로 계산에 들어가요(필수 잠금과 겹쳐도 결과는 같아요).</li>" +
     "<li><b>새 정규 재수강은 다음 정규 학기부터</b> 넣어요. 이번 학기 수강신청은 이미 끝났으므로, 이번 학기 말까지가 목표면 정규 재수강은 0학점이고 학점포기·계절 재수강만 쓸 수 있어요.</li>" +
-    "<li>" + (hasCourses ? "포기·재수강 과목은 입력한 목록에서 등급이 낮은 순으로, 필수는 포기에서 빼고 골랐어요." : "C+ 이하 과목을 넣으면 실제 과목 이름과 등급으로 다시 계산해요.") + "</li>" +
+    "<li>" + (hasCourses ? "포기·재수강 과목은 입력한 목록에서 등급이 낮은 순으로, 필수와 이미 재수강한 과목은 대상에서 빼고 골랐어요." : "C+ 이하 과목을 넣으면 실제 과목 이름과 등급으로 다시 계산해요.") + "</li>" +
     "<li>기간은 학기당 " + load + "학점, 추가학기 1회 " + load + "학점, 계절학기 1회 6학점으로 계산했어요. 계절 재수강은 계절 O 과목만 가능해요.</li>" +
     "<li>필수·PASS·졸업인증은 학교마다 달라요. 실제 학사 규정은 학교 안내로 확인하세요.</li>" +
   "</ul>";
@@ -3453,14 +3471,17 @@ $("btnAddCourse").addEventListener("click", function(){
     $("cName").focus();
     return;
   }
-  addCourse({ name: name, credits: Number($("cCred").value) || 3, grade: $("cGrade").value, required: $("cReq").checked, seasonal: $("cSea").checked });
+  addCourse({ name: name, credits: Number($("cCred").value) || 3, grade: $("cGrade").value, required: $("cReq").checked, seasonal: $("cSea").checked, retaken: $("cDone").checked });
   $("cName").value = "";
   $("cReq").checked = false;
   $("cSea").checked = false;
+  $("cDone").checked = false;
   renderCourses();
   var sum = state.courses.reduce(function(t, c){ return t + c.credits; }, 0);
   var sn = state.courses.filter(function(c){ return c.seasonal === true; }).length;
-  statusMsg("C+ 이하 " + state.courses.length + "과목(" + sum + "학점)을 반영했어요. 계절 O " + sn + "과목.", false);
+  var dn = state.courses.filter(function(c){ return c.retaken === true; }).length;
+  statusMsg("C+ 이하 " + state.courses.length + "과목(" + sum + "학점)을 반영했어요. 계절 O " + sn + "과목" +
+    (dn ? " · 이미 재수강함 " + dn + "과목은 대상에서 빠져요" : "") + ".", false);
   $("cName").focus();
 });
 $("courseList").addEventListener("keydown", function(e){
@@ -3487,7 +3508,14 @@ $("courseList").addEventListener("click", function(e){
     state.courses[idx].seasonal = !state.courses[idx].seasonal;
   } else if (act === "now"){
     state.courses[idx].retaking = !state.courses[idx].retaking;
+    if (state.courses[idx].retaking) state.courses[idx].retaken = false;  /* 수강 중이면 아직 성적 취득 전 */
     syncRcurField();
+  } else if (act === "done"){
+    state.courses[idx].retaken = !state.courses[idx].retaken;
+    if (state.courses[idx].retaken && state.courses[idx].retaking){
+      state.courses[idx].retaking = false;   /* 이미 성적을 받았으면 이번 학기 수강 중이 아님 */
+      syncRcurField();
+    }
   }
   renderCourses();
 });
