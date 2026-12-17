@@ -520,12 +520,12 @@
               </div>
             </div>
             <div class="xrow">
-              <div class="xlab"><b>PASS 학점</b><span class="val" id="passVal">0학점</span></div>
+              <div class="xlab"><b>이미 취득한 PASS(P) 학점 합계</b><span class="val" id="passVal">0학점</span></div>
               <div class="xnum">
-                <input type="number" id="inPass" min="0" max="100" step="1" inputmode="numeric" value="0" aria-label="PASS 학점">
+                <input type="number" id="inPass" min="0" max="100" step="1" inputmode="numeric" value="0" aria-label="이미 취득한 PASS(P) 학점 합계">
                 <span class="unit">학점</span>
               </div>
-              <p class="xnote">졸업 학점에는 들어가고 평점에는 빠져요.</p>
+              <p class="xnote">지금까지 들어서 P를 받은 학점을 모두 더해 적어 주세요 (없으면 0 · 성적표 올리면 자동 입력). 평점 계산에서는 빠지고 졸업 학점에만 들어가요.</p>
             </div>
           </div>
         </details>
@@ -587,7 +587,7 @@
           </div>
         </div>
         <div class="rcurrow">
-          <span class="rc-label"><b>이번 학기 재수강 중</b><span id="rcurHint"></span></span>
+          <span class="rc-label"><b>이번 학기 재수강 중</b><span id="rcurHint"> (성적표에 옛 성적이 아직 남아 있을 때만 적으세요 · 이미 빠졌으면 0)</span></span>
           <input type="number" id="inRcur" value="0" min="0" max="60" step="1" inputmode="numeric" aria-label="이번 학기 수강 중인 재수강 학점">
           <span class="unit">학점</span>
         </div>
@@ -762,8 +762,8 @@ var TRACKS = [
     note:"1전공에 부전공을 더해 졸업하는 기준이에요." },
   { key:"double", label:"1전공 + 이중전공 (134학점)", grad:134, target:3.40, cut:3.30, x:0, h:0,
     note:"1전공 42 + 이중전공 42학점 예시, 지원 기준은 3.30 안팎이에요." },
-  { key:"biz2", label:"상경·경영 이중전공 진입 목표 (134학점)", grad:134, target:3.50, cut:3.50, x:21, h:3,
-    note:"경영·상경 이중전공 지원 컷 3.50 기준이에요. 부전공→이중전공은 +21학점, 변경 신청용으로 3학점은 남겨 둬요." },
+  { key:"biz2", label:"상경·경영 이중전공 진입 목표 (134학점)", grad:134, target:3.50, cut:3.50, x:0, h:3,
+    note:"경영·상경 이중전공 지원 컷 3.50 기준이에요. 변경 신청용으로 3학점은 남겨 둬요. (부전공→이중전공 전환은 총 학점 그대로, 새로 추가 학점이 붙으면 아래에서 고르세요)" },
   { key:"human", label:"어문·인문 단일전공 (130학점)", grad:130, target:3.30, cut:null, x:0, h:0,
     note:"이중전공 없이 단일전공으로 졸업하는 기준이에요." },
   { key:"deep", label:"단일전공 + 심화 (134학점)", grad:134, target:3.30, cut:null, x:0, h:0,
@@ -1090,7 +1090,7 @@ function evalRoute(ctx, p, v, clip){
   var post = ctx.post || 0;                        // 합격 후 더 이수하는 학점(이중전공 추가 + 유보)
   var Nwant = ctx.remain + D + E;                  // 지원 시점까지 들을 새 학점
   if (ctx.C0 - D < 0) return null;
-  var capLeft = Math.max(0, ctx.cap - R - rc - post);  // 재수강·합격 후 학점도 학기 여유를 차지함
+  var capLeft = Math.max(0, ctx.cap - R - rc);         // 지원 시점까지 학기 여유(합격 후 post는 제외)
   var N = ctx.mid ? capLeft : (clip ? Math.min(Nwant, capLeft) : Nwant);
   if (N <= 0 || ctx.C0 - D + N <= 0) return null;
 
@@ -1100,11 +1100,12 @@ function evalRoute(ctx, p, v, clip){
   var sRemoved = ctx.S0 - v.dropScore - v.retakeScore;  // 포기·재수강 반영 후 총점
   var capG = FIX.retakeCap;
   var a = (ctx.T*cFinal - sRemoved - R*capG - rc*capG) / N;   // 신규 학점 필요 평균
-  var max = (sRemoved + R*capG + rc*capG + N*FIX.newMax + post*FIX.newMax) / finalCred; // 도달 가능 상한(졸업)
+  var maxApply = (sRemoved + R*capG + rc*capG + N*FIX.newMax) / cFinal;
+  var max = post > 0 ? maxApply : (sRemoved + R*capG + rc*capG + N*FIX.newMax + post*FIX.newMax) / finalCred;
 
   var level = levelOf(D, Rr, Rs, E);
   var gt = ctx.mid ? null : gradTermFor(ctx.f, p, ctx.sea, Nwant + post);
-  var fits = ctx.mid ? (N + R + rc <= ctx.cap + 1e-9) : (Nwant + post + R + rc <= ctx.cap + 1e-9);
+  var fits = ctx.mid ? (N + R + rc <= ctx.cap + 1e-9) : (Nwant + R + rc <= ctx.cap + 1e-9);
   var ok = fits && (R <= ctx.C0 + 1e-9) &&
            (a <= FIX.newMax + 1e-9) && (max >= ctx.T - 1e-9) && (ctx.mid || gt !== null);
 
@@ -1251,6 +1252,84 @@ function shortSet(set){
   if (!n.length) return "";
   if (n.length <= 3) return n.join(" + ");
   return n.slice(0, 2).join(" + ") + " 외 " + (n.length - 2) + "과목";
+}
+function gradeMixHint(N, needAvg){
+  if (!N || N <= 0) return "";
+  var aNum = Math.max(0, needAvg || 0);
+  var c3 = Math.floor(N / 3), rem = N % 3;
+  var units = [];
+  for (var u=0;u<c3;u++) units.push(3);
+  if (rem) units.push(rem);
+  var cnt = units.length;
+  var gTable = gradeList().map(function(k){ return { k:k, v:GRADE[k] }; });
+  // 가장 낮은 기본 등급부터 출발해 한 과목씩 올리며 필요 총점을 맞춘다
+  var needPts = aNum * N - 1e-9;
+  var best = null;
+  // 단순하고 직관적인 2단계 조합(상위 등급 x개 + 바로 아래 등급 y개) 탐색
+  for (var i=0;i<gTable.length;i++){
+    var hi = gTable[i];
+    if (hi.v * N < needPts) continue;
+    var lo = (i + 1 < gTable.length) ? gTable[i + 1] : hi;
+    if (lo.v * N >= needPts) continue; // 더 낮은 등급 조합이 가능하다면 거기서 선택
+    var kHi = cnt;
+    for (var t=0;t<=cnt;t++){
+      var pts = 0;
+      for (var j=0;j<cnt;j++) pts += units[j] * (j < t ? hi.v : lo.v);
+      if (pts >= needPts){ kHi = t; break; }
+    }
+    var avg = 0;
+    for (var j2=0;j2<cnt;j2++) avg += units[j2] * (j2 < kHi ? hi.v : lo.v);
+    avg /= N;
+    var txt = "";
+    if (kHi === cnt) txt = hi.k + " " + cnt + "과목";
+    else if (kHi === 0) txt = lo.k + " " + cnt + "과목";
+    else txt = hi.k + " " + kHi + "과목 + " + lo.k + " " + (cnt - kHi) + "과목";
+    best = { txt: txt, avg: avg, cnt: cnt, rem: rem };
+  }
+  if (!best){
+    var topG = gTable[0];
+    best = { txt: topG.k + " " + cnt + "과목", avg: topG.v, cnt: cnt, rem: rem };
+  }
+  return "예: " + (rem ? "3학점 " + c3 + "개+" + rem + "학점 1개" : "3학점 × " + cnt + "과목") + " → <b>" + best.txt + "</b> (평균 " + fmt2(best.avg) + ")";
+}
+function semesterPlanHTML(r, res){
+  var f = res.f || {};
+  var load = f.termLoad || 18;
+  var term = f.term || 1;
+  var steps = [];
+  if (r.D){
+    var dNames = r.dropSet && r.dropSet.length ? " (" + shortSet(r.dropSet) + ")" : "";
+    steps.push("<b>학점포기</b> " + r.D + "학점" + dNames);
+  }
+  var remN = r.N, remRr = r.Rr, curT = term, idx = 0;
+  while ((remN > 0 || remRr > 0) && idx < 10){
+    var cap = load;
+    var takeR = idx === 0 ? 0 : Math.min(remRr, cap);
+    remRr -= takeR;
+    var takeN = Math.min(remN, cap - takeR);
+    remN -= takeN;
+    if (takeN > 0 || takeR > 0){
+      var label = idx === 0 ? "이번 " + curT + "학기" : (curT <= 8 ? curT + "학기" : "추가 " + (curT - 8) + "학기");
+      var parts = [];
+      if (takeN > 0) parts.push("새 과목 " + takeN + "학점");
+      if (takeR > 0) parts.push("정규 재수강 " + takeR + "학점");
+      steps.push("<b>" + label + "</b> " + parts.join(" + "));
+    }
+    curT++; idx++;
+  }
+  if (r.Rs){
+    var sNames = r.seaSet && r.seaSet.length ? " (" + shortSet(r.seaSet) + ")" : "";
+    steps.push("<b>계절학기 재수강</b> " + r.Rs + "학점" + sNames);
+  }
+  if (res.req && res.req.post && !r.mid){
+    steps.push("<b>목표 달성 후</b> 유보·추가 " + res.req.post + "학점 이수 시 졸업");
+  }
+  var mix = gradeMixHint(r.N, Math.max(0, r.a));
+  return '<div class="dplan" style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#f7f7f8;border:1px solid #e6e6e8;font-size:12.5px;line-height:1.55">' +
+    '<div style="font-weight:700;margin-bottom:4px;color:#111">남은 학기 · 과목 세부 플랜</div>' +
+    '<div>' + steps.join(" → ") + '</div>' +
+    (mix ? '<div style="margin-top:4px;color:#333">' + mix + '</div>' : '') +
+  '</div>';
 }
 function planLineHTML(r){
   if (!r.hasPlan) return "";
@@ -1603,11 +1682,14 @@ function isGradeToken(txt){
   return (Object.prototype.hasOwnProperty.call(GRADE, g) || g === "P" || g === "NP") ? g : null;
 }
 var SKIP_CELL_RE = /^(?:재|재수|재수강|비고|인정학과|소계|합계|조회합계|학점|평점|성적|등급|과목명|이수구분|개설학과|교과목코드|교과목명|명세|비고란)$/;
+var DEPT_CELL_RE = /(?:학과|어과|학부|전공|대학\([^)]*\)|대학교)$/;
 function isNameCell(c){
   if (!c || c.length < 2) return false;
   if (/^[0-9.,:\-\/\s]+$/.test(c)) return false;
-  if (SKIP_CELL_RE.test(c.replace(/\s/g, ""))) return false;
-  if (GUBUN_RE.test(c.replace(/\s/g, ""))) return false;
+  var s = c.replace(/\s/g, "");
+  if (SKIP_CELL_RE.test(s)) return false;
+  if (DEPT_CELL_RE.test(s)) return false;
+  if (GUBUN_RE.test(s)) return false;
   if (looksCode(c)) return false;
   return /[가-힣A-Za-z]{2}/.test(c);
 }
@@ -2339,19 +2421,30 @@ async function ocrPhotoTable(worker, canvas, grid, getKor){
   function isValidGrade(g){
     return !!g && (Object.prototype.hasOwnProperty.call(GRADE, g) || g === "P" || g === "NP");
   }
-  function pickName(cells, skipA, skipB){
-    var name = "", gubun = "", nameIdx = -1, n2, c3;
+  function pickName(cells, skipA, skipB, deptCols, subjCol){
+    var name = "", gubun = "", nameIdx = -1, n2, c3, s3;
+    if (subjCol != null && subjCol >= 0 && subjCol !== skipA && subjCol !== skipB){
+      c3 = cells[subjCol] || "";
+      s3 = c3.replace(/\s/g, "");
+      if (c3 && !/^[0-9.,\s]+$/.test(c3) && !looksCode(c3) && !GUBUN_RE.test(s3) &&
+          !DEPT_CELL_RE.test(s3) && !/^(재|재수강|재수|비고|인정학과|개설학과|교과목명|PASS|NP)$/.test(s3) &&
+          /[가-힣A-Za-z]/.test(c3)){
+        name = c3; nameIdx = subjCol;
+      }
+    }
     for (n2=0;n2<cells.length;n2++){
       if (n2 === skipA || n2 === skipB) continue;
+      if (deptCols && deptCols[n2]) continue;
       c3 = cells[n2];
       if (!c3 || /^[0-9.,\s]+$/.test(c3)) continue;
       if (looksCode(c3)) continue;
-      if (GUBUN_RE.test(c3.replace(/\s/g, ""))){ if (!gubun) gubun = c3; continue; }
+      s3 = c3.replace(/\s/g, "");
+      if (GUBUN_RE.test(s3)){ if (!gubun) gubun = c3; continue; }
       if (/^계절/.test(c3)) continue;
-      if (/^(재|재수강|재수|비고|인정학과|PASS|NP)$/.test(c3)) continue;
+      if (/^(재|재수강|재수|비고|인정학과|개설학과|교과목명|PASS|NP)$/.test(s3)) continue;
+      if (DEPT_CELL_RE.test(s3)) continue;
       if (!/[가-힣A-Za-z]/.test(c3)) continue;
-      /* 가장 긴 칸 = 교과목명 칸 (영문 이름 줄까지 붙어 있어도 열은 맞다) */
-      if (c3.length > name.length){ name = c3; nameIdx = n2; }
+      if (nameIdx < 0 && c3.length > name.length){ name = c3; nameIdx = n2; }
     }
     return { name: name, gubun: gubun, idx: nameIdx };
   }
@@ -2437,9 +2530,17 @@ async function ocrPhotoTable(worker, canvas, grid, getKor){
   /* 2b단계: 과목명 칸만 따로 다시 읽는다.
      윗줄 한글이 아랫줄 파란 영문에 밀려 깨진 줄이 대상이다. 1단계에서 얻은 단어 위치로
      이름 칸의 윗줄만 잘라 3배로 키우고 대비를 올려 kor 모델(psm 7)로 한 번 더 읽는다. */
+  var deptCols = {}, subjCol = -1;
+  items.slice(0, 3).forEach(function(it){
+    it.cells.forEach(function(cell, ci){
+      var s = String(cell || "").replace(/\s/g, "");
+      if (/(?:개설학과|인정학과|소속학과|주관학과)/.test(s)) deptCols[ci] = true;
+      if (/(?:교과목명|과목명)/.test(s) && subjCol < 0) subjCol = ci;
+    });
+  });
   var nameVote = {};
   items.forEach(function(it){
-    it.picked = pickName(it.cells, gcol, ccol);
+    it.picked = pickName(it.cells, gcol, ccol, deptCols, subjCol);
     if (it.picked.idx >= 0) nameVote[it.picked.idx] = (nameVote[it.picked.idx] || 0) + 1;
   });
   var ncol = top(nameVote);
@@ -2970,12 +3071,14 @@ function routeHTML(r, idx, res){
     ? '<span class="rphase">지원 <b>' + q.applyReq + '</b> → 합격 후 <b>+' + q.post + '</b> → 졸업 <b>' + q.total + '</b></span>'
     : '';
   var avgLbl = keep ? "최소 유지 평균" : (r.mid ? "새 과목 평균" : "남은 과목 평균");
+  var mixLine = gradeMixHint(r.N, Math.max(0, r.a));
   return '<li class="route' + top + '">' +
     '<button type="button" class="rhead" aria-expanded="false">' +
       '<span class="rk">' + (idx + 1) + "</span>" +
       '<span class="rmain">' +
         '<span class="rcombo">' + comboText(r) + "</span>" +
         planLineHTML(r) +
+        (mixLine ? '<span class="rdelta">' + mixLine + "</span>" : "") +
         (dd ? '<span class="rdelta">포기만 반영 ' + deltaTxt(dd) + "</span>" : "") +
         phaseTxt +
         '<span class="rmeta"><span class="tag ' + r.tag.cls + '">' + r.tag.txt + "</span>" +
@@ -3069,6 +3172,7 @@ function detailHTML(r, res){
     '<div class="drows">' + rows.map(function(x){
       return '<div class="drow"><span class="dk">' + x[0] + '</span><span class="dv">' + x[1] + "</span></div>";
     }).join("") + "</div>" +
+    semesterPlanHTML(r, res) +
     (tips.length ? '<ul class="dtips">' + tips.map(function(t){ return "<li><span>" + t + "</span></li>"; }).join("") + "</ul>" : "") +
     '<details class="calc"><summary>계산식 보기</summary><div class="formula">' + formula + '</div></details>';
 }
